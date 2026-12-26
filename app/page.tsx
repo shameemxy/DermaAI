@@ -67,6 +67,13 @@ export default function Home() {
 
         <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
           <Link
+            href="/demo"
+            className="w-full sm:w-auto px-8 py-4 rounded-full bg-primaryText hover:bg-espressoDark text-primaryBG font-semibold text-base transition-all shadow-derma-lg flex items-center justify-center gap-3"
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>Try Live Demo</span>
+          </Link>
+          <Link
             href="/signup"
             className="w-full sm:w-auto px-8 py-4 rounded-full bg-accent hover:bg-accentHover text-primaryText font-medium text-base transition-all shadow-derma-lg flex items-center justify-center gap-3"
           >
@@ -80,6 +87,7 @@ export default function Home() {
             Access Existing Account
           </Link>
         </div>
+        <p className="mt-3 text-xs text-primaryText/60">The demo uses sample data. No account needed.</p>
 
         {/* Hero Product Analysis Card Preview */}
         <div className="mt-16 w-full max-w-3xl rounded-3xl bg-surfaceCard border border-surfaceBorder p-8 shadow-derma-lg text-left relative overflow-hidden">

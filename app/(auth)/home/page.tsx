@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { supabase, isSupabaseConfigured } from "@/utils/supabase/client";
-import { Sparkles, Camera, UploadCloud, FileText, CheckCircle2, AlertTriangle, RefreshCw, X, User, Sliders, Shield, ArrowRight, XCircle, History } from "lucide-react";
+import { Sparkles, Camera, UploadCloud, FileText, AlertTriangle, RefreshCw, X, User, Sliders, Shield, ArrowRight, History } from "lucide-react";
+import ScanResultCard, { type ScanResult } from "@/components/ScanResultCard";
 
 type ScanMode = "manual" | "upload" | "camera";
 
@@ -12,13 +13,6 @@ interface UserProfile {
   skin_type?: string;
   skin_shade?: string;
   allergies?: string[];
-}
-
-interface ScanResult {
-  product_name: string;
-  compatibility_status: "Compatible" | "Not Compatible";
-  reasoning: string;
-  scanned_at: string;
 }
 
 export default function HomePage() {
@@ -173,9 +167,15 @@ export default function HomePage() {
     setScanResult(null);
 
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (isSupabaseConfigured()) {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) headers.Authorization = `Bearer ${session.access_token}`;
+      }
+
       const res = await fetch("/api/analyze", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           productName: productName.trim() || undefined,
           ingredientsText: scanMode === "manual" ? manualText : undefined,
@@ -500,52 +500,22 @@ export default function HomePage() {
 
         {/* COMPATIBILITY ANALYSIS RESULT CARD */}
         {scanResult && !analyzing && (
-          <div className="mt-10 rounded-3xl border p-8 shadow-derma-lg transition-all animate-fadeIn bg-surfaceCard border-surfaceBorder">
-            
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-surfaceBorder/60">
-              <div>
-                <span className="text-xs uppercase tracking-wider text-primaryText/60 font-semibold">
-                  Analysis Complete
-                </span>
-                <h3 className="font-editorial text-2xl font-bold text-primaryText">
-                  {scanResult.product_name}
-                </h3>
-              </div>
-
-              {scanResult.compatibility_status === "Compatible" ? (
-                <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-emerald-100/90 text-emerald-800 border border-emerald-300 font-semibold text-sm shadow-sm">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                  <span>Compatible</span>
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-red-100/90 text-red-800 border border-red-300 font-semibold text-sm shadow-sm">
-                  <XCircle className="w-4 h-4 text-red-700" />
-                  <span>Not Compatible</span>
-                </span>
-              )}
-            </div>
-
-            <div className="pt-6 space-y-4">
-              <div>
-                <h4 className="font-editorial text-lg font-medium text-primaryText mb-2">
-                  Dermatological Safety Reasoning:
-                </h4>
-                <p className="text-sm md:text-base text-primaryText/80 leading-relaxed font-light bg-surface/50 p-5 rounded-2xl border border-surfaceBorder/60">
-                  &quot;{scanResult.reasoning}&quot;
-                </p>
-              </div>
-
-              <div className="pt-4 flex flex-wrap items-center justify-between gap-4 text-xs text-primaryText/60 border-t border-surfaceBorder/40">
-                <span>Scanned at: {new Date(scanResult.scanned_at).toLocaleTimeString()}</span>
-                <Link
-                  href="/history"
-                  className="font-semibold text-primaryText underline hover:text-accent flex items-center gap-1"
-                >
-                  <span>View in Scan History</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
+          <div className="mt-10">
+            <ScanResultCard
+              result={scanResult}
+              footer={
+                <>
+                  <span>Scanned at: {new Date(scanResult.scanned_at).toLocaleTimeString()}</span>
+                  <Link
+                    href="/history"
+                    className="font-semibold text-primaryText underline hover:text-accent flex items-center gap-1"
+                  >
+                    <span>View in Scan History</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </>
+              }
+            />
           </div>
         )}
 

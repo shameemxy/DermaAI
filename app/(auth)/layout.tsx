@@ -1,34 +1,7 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import localFont from "next/font/local";
 import Link from "next/link";
 import Image from "next/image";
 import HamburgerMenu from "@/components/HamburgerMenu";
-import "../globals.css";
-
-// Primary sans-serif font for body UI elements
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-});
-
-// Custom "Silver Editorial" font configuration
-const silverEditorial = localFont({
-  src: [
-    {
-      path: "../../public/fonts/TheSilverEditorial-Regular.woff",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../../public/fonts/TheSilverEditorial-Italic.woff",
-      weight: "400",
-      style: "italic",
-    },
-  ],
-  variable: "--font-silver-editorial",
-  fallback: ["Playfair Display", "Georgia", "serif"],
-});
 
 export const metadata: Metadata = {
   title: "DermaAI | Personalized Skincare Ingredient Scanner",
@@ -42,12 +15,9 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${silverEditorial.variable}`}
-    >
-      <body className="min-h-screen bg-primaryBG text-primaryText antialiased selection:bg-accent selection:text-primaryText flex flex-col justify-between font-sans">
-        
+    // The root layout owns <html>, fonts and global CSS. Repeating them here
+    // left every page outside this group unstyled in production builds.
+    <div className="min-h-screen flex flex-col justify-between">
         {/* Authenticated Top Navbar */}
         <header className="sticky top-0 z-40 bg-primaryBG/90 backdrop-blur-md border-b border-surfaceBorder/50">
           <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
@@ -88,7 +58,6 @@ export default function AuthLayout({
             </div>
           </div>
         </footer>
-      </body>
-    </html>
+    </div>
   );
 }

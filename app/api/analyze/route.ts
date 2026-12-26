@@ -1,15 +1,47 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
+import { isSupabaseConfigured } from "@/utils/supabase/client";
+import { createServerSupabaseClient } from "@/utils/supabase/server";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY as string });
+// Upper bounds so one request cannot send an arbitrarily large prompt to Gemini.
+const MAX_NAME_CHARS = 200;
+const MAX_INGREDIENT_CHARS = 5000;
+const MAX_IMAGE_CHARS = 14_000_000; // about 10 MB once base64 encoded
+
+// Only signed-in users may spend Gemini quota. Returns an error response to send, or null.
+async function rejectAnonymous(req: Request) {
+  if (!isSupabaseConfigured()) {
+    // Local development without Supabase keeps working; a production build fails closed.
+    if (process.env.NODE_ENV !== "production") return null;
+    return NextResponse.json({ error: "Analysis is not available on this deployment." }, { status: 503 });
+  }
+
+  const token = req.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
+  if (token) {
+    const { data, error } = await createServerSupabaseClient().auth.getUser(token);
+    if (!error && data.user) return null;
+  }
+  return NextResponse.json({ error: "Please sign in to analyze products." }, { status: 401 });
+}
 
 export async function POST(req: Request) {
   try {
+    const rejection = await rejectAnonymous(req);
+    if (rejection) return rejection;
+
     const body = await req.json();
     const { productName, ingredientsText, imageBase64, profileOverride } = body;
 
     if (!profileOverride) {
       return NextResponse.json({ error: "User profile data is missing." }, { status: 400 });
+    }
+
+    if (
+      String(productName ?? "").length > MAX_NAME_CHARS ||
+      String(ingredientsText ?? "").length > MAX_INGREDIENT_CHARS ||
+      String(imageBase64 ?? "").length > MAX_IMAGE_CHARS
+    ) {
+      return NextResponse.json({ error: "Input is too large." }, { status: 413 });
     }
 
     // 1. Upgraded Strict System Prompt with New Context Variables
@@ -65,6 +97,7 @@ export async function POST(req: Request) {
       });
     }
 
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY as string });
     const response = await ai.models.generateContent({
       model: "gemini-3.6-flash",
       contents: contents,

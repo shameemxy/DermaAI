@@ -28,10 +28,8 @@ yarn-error.log*
 
 # env files (CRUCIAL)
 .env
-.env*.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
 
 # vercel
 .vercel

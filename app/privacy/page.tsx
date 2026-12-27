@@ -22,7 +22,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="text-sm text-primaryText/70 font-light">
-            Last updated: August 2026 • Security First Architecture
+            Last updated: December 2026 • Security First Architecture
           </p>
         </div>
 
@@ -30,20 +30,20 @@ export default function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="font-editorial text-xl font-medium text-primaryText flex items-center gap-2">
               <Lock className="w-5 h-5 text-accent" />
-              1. Row Level Security (RLS) Enforced Privacy
+              1. What We Store
             </h2>
             <p>
-              Your personal skin profile (skin type, shade, and ingredient sensitivities) and scan history are stored in a dedicated PostgreSQL database powered by Supabase. Access is strictly governed by SQL Row Level Security (RLS) policies enforcing <code className="bg-surface px-2 py-0.5 rounded border border-surfaceBorder text-xs text-primaryText">auth.uid() = id</code>. No third party or unauthorized user can view or modify your data.
+              We store your account (name and email), your skin profile, your scan history (product name, extracted ingredients and result) and how many scans you ran each day, in a Postgres database hosted by Neon. Our server checks your sign-in on every request and only reads or changes your own records. Label photos are never stored. Deleting your account removes all of this data.
             </p>
           </section>
 
           <section className="space-y-2 pt-4 border-t border-surfaceBorder/50">
             <h2 className="font-editorial text-xl font-medium text-primaryText flex items-center gap-2">
               <Database className="w-5 h-5 text-accent" />
-              2. Server-Side Gemini API Processing
+              2. Who Processes Your Scans
             </h2>
             <p>
-              All ingredient label scans and photo OCR analyses are transmitted via secure HTTPS server-side Next.js route handlers (`app/api/analyze/route.ts`). API keys are never exposed to the client browser.
+              To analyze a scan, our server sends the ingredients or label photo, the product name and your skin profile (without your name or email) to Google Gemini or, if Gemini is unavailable, to a model provider reached through OpenRouter. We use the free tiers of these services, so the providers may keep what they receive and use it to improve their products. Please photograph only the product label, and leave out anything personal. The sign-up page may also use Cloudflare Turnstile to block bots.
             </p>
           </section>
 

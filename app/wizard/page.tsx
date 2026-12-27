@@ -3,82 +3,51 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { supabase, isSupabaseConfigured } from "@/utils/supabase/client";
+import { api, errorMessage } from "@/lib/api";
+import {
+  ALLERGY_OPTIONS,
+  BARRIER_HEALTH,
+  CLIMATES,
+  MAX_NAME_CHARS,
+  SKIN_GOALS,
+  SKIN_SHADES,
+  SKIN_TYPES,
+  type SkinProfile,
+} from "@/lib/skinProfile";
 import { Check, ArrowRight, ChevronRight, Droplets, Sun, AlertTriangle, Target, ShieldAlert, Cloud } from "lucide-react";
-
-const SKIN_TYPES = [
-  { id: "Oily", title: "Oily", desc: "Prone to shine, enlarged pores, and excess sebum production." },
-  { id: "Dry", title: "Dry", desc: "Feels tight, flaky, or dehydrated with reduced natural oils." },
-  { id: "Combo", title: "Combination", desc: "Oily T-zone (forehead/nose) with dry or normal cheeks." },
-  { id: "Normal", title: "Normal", desc: "Well-balanced hydration levels with minimal sensitivity." },
-  { id: "Sensitive", title: "Sensitive", desc: "Easily irritated, reactive to active ingredients or fragrance." },
-];
-
-const SKIN_SHADES = [
-  { id: "Fair", title: "Fair / Light", color: "#F7E2D6", border: "#E5C8B8" },
-  { id: "Medium", title: "Medium / Sand", color: "#E0B388", border: "#C99A6E" },
-  { id: "Olive", title: "Olive / Tan", color: "#C68E5D", border: "#AD7646" },
-  { id: "Deep", title: "Deep / Bronze", color: "#794E32", border: "#5E3921" },
-];
-
-const SKIN_GOALS = [
-  "Clearing Breakouts & Acne",
-  "Anti-Aging & Fine Lines",
-  "Fading Hyperpigmentation",
-  "Calming Redness & Rosacea",
-  "Enhancing Glow & Hydration"
-];
-
-const BARRIER_HEALTH = [
-  { id: "Resilient", title: "Resilient", desc: "Can handle strong actives and exfoliants well." },
-  { id: "Normal", title: "Normal", desc: "Reacts normally, occasional mild stinging with new harsh products." },
-  { id: "Compromised", title: "Compromised", desc: "Currently feels tight, stinging, or peeling. Needs extreme gentle care." }
-];
-
-const CLIMATES = [
-  { id: "Hot & Humid", title: "Hot & Humid", desc: "High moisture in the air, prone to sweating." },
-  { id: "Cold & Dry", title: "Cold & Dry", desc: "Low humidity, indoor heating, strips skin moisture." },
-  { id: "Moderate", title: "Moderate / Balanced", desc: "Mild, balanced environment." },
-  { id: "Polluted", title: "High Urban Pollution", desc: "City environment, needs heavy antioxidant protection." }
-];
-
-const ALLERGY_OPTIONS = [
-  "Synthetic Fragrance",
-  "Essential Oils",
-  "Parabens & Preservatives",
-  "Sulfates (SLS/SLES)",
-  "Salicylic Acid (BHA)",
-  "Glycolic Acid (AHA)",
-  "Retinoids / Retinol",
-  "Benzoyl Peroxide",
-  "Denatured Alcohol",
-  "Silicones (Dimethicone)",
-  "Niacinamide",
-  "Nut Oils & Botanicals",
-  "Chemical UV Filters",
-  "Lanolin",
-];
 
 export default function WizardPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
-  const [skinType, setSkinType] = useState<string>("Combo");
-  const [skinShade, setSkinShade] = useState<string>("Medium");
-  const [skinGoals, setSkinGoals] = useState<string[]>([]);
-  const [barrierHealth, setBarrierHealth] = useState<string>("Normal");
-  const [climate, setClimate] = useState<string>("Moderate");
-  const [selectedAllergies, setSelectedAllergies] = useState<string[]>([]);
+  const [skinType, setSkinType] = useState<SkinProfile["skin_type"]>("Combo");
+  const [skinShade, setSkinShade] = useState<SkinProfile["skin_shade"]>("Medium");
+  const [skinGoals, setSkinGoals] = useState<SkinProfile["skin_goals"]>([]);
+  const [barrierHealth, setBarrierHealth] = useState<SkinProfile["barrier_health"]>("Normal");
+  const [climate, setClimate] = useState<SkinProfile["climate"]>("Moderate");
+  const [selectedAllergies, setSelectedAllergies] = useState<SkinProfile["allergies"]>([]);
   const [loading, setLoading] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // Start from the saved profile so editing one answer does not reset the rest.
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const storedName = sessionStorage.getItem("derma_user_name");
-      if (storedName) setName(storedName);
-    }
+    api<{ profile: SkinProfile | null; accountName: string }>("/api/profile")
+      .then(({ profile, accountName }) => {
+        setReady(true);
+        setName(profile?.name ?? accountName);
+        if (!profile) return;
+        setSkinType(profile.skin_type);
+        setSkinShade(profile.skin_shade);
+        setSkinGoals(profile.skin_goals);
+        setBarrierHealth(profile.barrier_health);
+        setClimate(profile.climate);
+        setSelectedAllergies(profile.allergies);
+      })
+      .catch((err) => setErrorMsg(errorMessage(err)));
   }, []);
 
-  const toggleAllergy = (allergy: string) => {
+  const toggleAllergy = (allergy: SkinProfile["allergies"][number]) => {
     if (selectedAllergies.includes(allergy)) {
       setSelectedAllergies(selectedAllergies.filter((item) => item !== allergy));
     } else {
@@ -86,7 +55,7 @@ export default function WizardPage() {
     }
   };
 
-  const toggleGoal = (goal: string) => {
+  const toggleGoal = (goal: SkinProfile["skin_goals"][number]) => {
     if (skinGoals.includes(goal)) {
       setSkinGoals(skinGoals.filter((item) => item !== goal));
     } else {
@@ -96,48 +65,24 @@ export default function WizardPage() {
 
   const handleFinishWizard = async () => {
     setLoading(true);
+    setErrorMsg(null);
 
-    const profileData = {
-      name: name || "Derma User",
+    const profile: SkinProfile = {
+      name: name.trim() || "Derma User",
       skin_type: skinType,
       skin_shade: skinShade,
       skin_goals: skinGoals,
       barrier_health: barrierHealth,
-      climate: climate,
+      climate,
       allergies: selectedAllergies,
-      updated_at: new Date().toISOString(),
     };
 
-    if (typeof window !== "undefined") {
-      localStorage.setItem("derma_user_profile", JSON.stringify(profileData));
-    }
-
     try {
-      if (isSupabaseConfigured()) {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          const { error } = await supabase.from("users_profiles").upsert({
-            id: user.id,
-            name: profileData.name,
-            skin_type: profileData.skin_type,
-            skin_shade: profileData.skin_shade,
-            skin_goals: profileData.skin_goals,
-            barrier_health: profileData.barrier_health,
-            climate: profileData.climate,
-            allergies: profileData.allergies,
-            updated_at: profileData.updated_at,
-          });
-
-          if (error) {
-            console.error("Supabase profile save error:", error.message);
-          }
-        }
-      }
-    } catch (err) {
-      console.warn("Saving profile with fallback state:", err);
-    } finally {
-      setLoading(false);
+      await api("/api/profile", "PUT", profile);
       router.push("/home");
+    } catch (err) {
+      setErrorMsg(errorMessage(err));
+      setLoading(false);
     }
   };
 
@@ -178,9 +123,17 @@ export default function WizardPage() {
 
       <main className="max-w-2xl w-full mx-auto my-auto py-8">
         <div className="bg-surfaceCard border border-surfaceBorder rounded-3xl p-8 md:p-10 shadow-derma-lg">
+          {errorMsg && (
+            <div role="alert" className="mb-6 p-4 rounded-xl bg-red-100/80 border border-red-200 text-red-800 text-xs flex items-center gap-3">
+              <AlertTriangle className="w-5 h-5 flex-shrink-0 text-red-600" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
           
+          {!ready && !errorMsg && <p className="text-sm text-primaryText/70">Loading your profile...</p>}
+
           {/* STEP 1: SKIN TYPE */}
-          {step === 1 && (
+          {ready && step === 1 && (
             <div className="space-y-6 animate-fadeIn">
               <div>
                 <span className="text-xs uppercase tracking-widest text-primaryText/70 font-semibold flex items-center gap-1.5 mb-2">
@@ -203,6 +156,7 @@ export default function WizardPage() {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  maxLength={MAX_NAME_CHARS}
                   placeholder="Enter your name"
                   className="w-full px-4 py-3 rounded-xl bg-surface border border-surfaceBorder text-primaryText placeholder-primaryText/40 focus:outline-none focus:border-accent text-sm mb-4"
                 />
@@ -556,7 +510,7 @@ export default function WizardPage() {
                   className="px-9 py-3.5 rounded-full bg-accent hover:bg-accentHover text-primaryText font-medium text-sm transition-all shadow-derma-lg flex items-center gap-2 disabled:opacity-50"
                 >
                   {loading ? (
-                    <span>Saving Profile...</span>
+                    <span>Please wait...</span>
                   ) : (
                     <>
                       <span>Complete Wizard & Go to Home</span>

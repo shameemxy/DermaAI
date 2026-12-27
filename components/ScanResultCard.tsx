@@ -1,12 +1,7 @@
 import type { ReactNode } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
-
-export interface ScanResult {
-  product_name: string;
-  compatibility_status: "Compatible" | "Not Compatible";
-  reasoning: string;
-  scanned_at: string;
-}
+import IngredientList from "@/components/IngredientList";
+import type { ScanResult } from "@/lib/scan";
 
 export default function ScanResultCard({
   result,
@@ -48,6 +43,7 @@ export default function ScanResultCard({
           <p className="text-sm md:text-base text-primaryText/80 leading-relaxed font-light bg-surface/50 p-5 rounded-2xl border border-surfaceBorder/60">
             &quot;{result.reasoning}&quot;
           </p>
+          <IngredientList ingredients={result.ingredients} />
         </div>
 
         <div className="pt-4 flex flex-wrap items-center justify-between gap-4 text-xs text-primaryText/60 border-t border-surfaceBorder/40">

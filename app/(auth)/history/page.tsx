@@ -2,16 +2,10 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { supabase, isSupabaseConfigured } from "@/utils/supabase/client";
-import { History, CheckCircle2, XCircle, Search, Calendar, Clock, ArrowLeft, Scan, RefreshCw, Trash2 } from "lucide-react";
-
-interface ScanRecord {
-  id?: string;
-  product_name: string;
-  compatibility_status: "Compatible" | "Not Compatible";
-  reasoning: string;
-  scanned_at: string;
-}
+import IngredientList from "@/components/IngredientList";
+import { api, errorMessage } from "@/lib/api";
+import type { ScanRecord } from "@/lib/scan";
+import { AlertTriangle, History, CheckCircle2, XCircle, Search, Calendar, Clock, ArrowLeft, Scan, Trash2 } from "lucide-react";
 
 export default function HistoryPage() {
   const [scans, setScans] = useState<ScanRecord[]>([]);
@@ -19,61 +13,31 @@ export default function HistoryPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState<"All" | "Compatible" | "Not Compatible">("All");
 
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
   useEffect(() => {
-    fetchScanHistory();
+    api<{ scans: ScanRecord[] }>("/api/scans")
+      .then(({ scans }) => setScans(scans))
+      .catch((err) => setErrorMsg(errorMessage(err)))
+      .finally(() => setLoading(false));
   }, []);
 
-  const fetchScanHistory = async () => {
-    setLoading(true);
-    let loadedScans: ScanRecord[] = [];
-
+  const clearHistory = async () => {
+    if (!confirm("Are you sure you want to clear your scan history? This cannot be undone.")) return;
+    setErrorMsg(null);
     try {
-      if (isSupabaseConfigured()) {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          const { data, error } = await supabase
-            .from("scans")
-            .select("*")
-            .eq("user_id", user.id)
-            .order("scanned_at", { ascending: false });
-
-          if (data && !error) {
-            loadedScans = data;
-          }
-        }
-      }
-
-      // Merge or fallback to local storage history if Supabase list is empty
-      if (loadedScans.length === 0 && typeof window !== "undefined") {
-        const local = localStorage.getItem("derma_scans_history");
-        if (local) {
-          loadedScans = JSON.parse(local);
-        }
-      }
-    } catch (err) {
-      console.warn("Failed to fetch Supabase scan history, loading local history:", err);
-      if (typeof window !== "undefined") {
-        const local = localStorage.getItem("derma_scans_history");
-        if (local) loadedScans = JSON.parse(local);
-      }
-    } finally {
-      setScans(loadedScans);
-      setLoading(false);
-    }
-  };
-
-  const clearHistory = () => {
-    if (confirm("Are you sure you want to clear your scan history?")) {
-      if (typeof window !== "undefined") {
-        localStorage.removeItem("derma_scans_history");
-      }
+      await api("/api/scans", "DELETE");
       setScans([]);
+    } catch (err) {
+      setErrorMsg(errorMessage(err));
     }
   };
 
   const filteredScans = scans.filter((scan) => {
-    const matchesSearch = scan.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      scan.reasoning.toLowerCase().includes(searchQuery.toLowerCase());
+    const query = searchQuery.toLowerCase();
+    const matchesSearch = [scan.product_name, scan.reasoning, ...scan.ingredients.map((item) => item.name)].some((text) =>
+      text.toLowerCase().includes(query)
+    );
     const matchesFilter = filterStatus === "All" || scan.compatibility_status === filterStatus;
     return matchesSearch && matchesFilter;
   });
@@ -112,13 +76,21 @@ export default function HistoryPage() {
             <button
               onClick={clearHistory}
               className="p-2.5 rounded-full bg-surface border border-surfaceBorder text-primaryText/70 hover:text-red-700 hover:bg-red-50 transition-colors"
-              title="Clear Local History"
+              title="Clear scan history"
+              aria-label="Clear scan history"
             >
               <Trash2 className="w-4 h-4" />
             </button>
           )}
         </div>
       </div>
+
+      {errorMsg && (
+        <div role="alert" className="p-4 rounded-xl bg-red-100/80 border border-red-200 text-red-800 text-xs flex items-center gap-3">
+          <AlertTriangle className="w-5 h-5 flex-shrink-0 text-red-600" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
 
       {/* Search & Filter Bar */}
       <div className="flex flex-col sm:flex-row items-center gap-4">
@@ -160,7 +132,7 @@ export default function HistoryPage() {
             </div>
           ))}
         </div>
-      ) : filteredScans.length === 0 ? (
+      ) : errorMsg && scans.length === 0 ? null : filteredScans.length === 0 ? (
         <div className="bg-surfaceCard border border-surfaceBorder rounded-3xl p-12 text-center my-8 shadow-derma">
           <History className="w-12 h-12 text-accent mx-auto mb-4" />
           <h3 className="font-editorial text-2xl font-medium text-primaryText mb-2">
@@ -180,7 +152,7 @@ export default function HistoryPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredScans.map((scan, index) => {
+          {filteredScans.map((scan) => {
             const dateObj = new Date(scan.scanned_at);
             const formattedDate = dateObj.toLocaleDateString("en-US", {
               month: "short",
@@ -194,7 +166,7 @@ export default function HistoryPage() {
 
             return (
               <div
-                key={scan.id || index}
+                key={scan.id}
                 className="bg-surfaceCard border border-surfaceBorder rounded-3xl p-6 md:p-8 shadow-derma hover:shadow-derma-lg transition-all"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-surfaceBorder/60">
@@ -229,11 +201,12 @@ export default function HistoryPage() {
 
                 <div className="pt-4">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-primaryText/70 mb-1">
-                    Gemini AI Safety Advice:
+                    AI Safety Advice:
                   </h4>
                   <p className="text-sm text-primaryText/80 font-light leading-relaxed bg-surface/40 p-4 rounded-2xl border border-surfaceBorder/40">
                     &quot;{scan.reasoning}&quot;
                   </p>
+                  <IngredientList ingredients={scan.ingredients} />
                 </div>
               </div>
             );

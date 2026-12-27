@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldCheck, Cpu, Sparkles, ArrowLeft, HeartHandshake, Eye } from "lucide-react";
+import { ShieldCheck, Cpu, Sparkles, ArrowLeft, HeartHandshake } from "lucide-react";
 
 export default function AboutPage() {
   return (
@@ -35,11 +35,11 @@ export default function AboutPage() {
             <div className="flex items-center gap-3 mb-4">
               <Cpu className="w-6 h-6 text-accent" />
               <h2 className="font-editorial text-2xl font-medium text-primaryText">
-                Powered by Gemini AI Engine
+                Powered by a Server-Side AI Engine
               </h2>
             </div>
             <p className="text-primaryText/80 leading-relaxed font-light text-sm">
-              Our backend utilizes server-side Google Gemini route handlers to perform deep ingredient parsing, allergen detection, and contraindication cross-referencing. By keeping all API calls strictly server-side, your API security and data privacy remain fully safeguarded.
+              Our server sends each scan to Google Gemini to read the ingredients and compare them with your skin profile. If Gemini is unavailable, OpenRouter is used as a backup. API keys stay on the server and never reach your browser.
             </p>
           </div>
 
@@ -47,11 +47,11 @@ export default function AboutPage() {
             <div className="flex items-center gap-3 mb-4">
               <ShieldCheck className="w-6 h-6 text-accent" />
               <h2 className="font-editorial text-2xl font-medium text-primaryText">
-                Row Level Security (RLS) Privacy
+                Private to Your Account
               </h2>
             </div>
             <p className="text-primaryText/80 leading-relaxed font-light text-sm">
-              Your skin profile (skin type, shade, sensitivities, and allergy list) is protected in Supabase PostgreSQL using strict Row Level Security policies. Only your authenticated user session can read or insert records associated with your account.
+              Your skin profile (skin type, shade, sensitivities, and allergy list) is stored in a Neon Postgres database. Our server checks your sign-in on every request and only reads or changes records that belong to your account. Label photos are never stored.
             </p>
           </div>
 

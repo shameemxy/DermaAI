@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { supabase, isSupabaseConfigured } from "@/utils/supabase/client";
+import VerifyEmailForm from "@/components/VerifyEmailForm";
+import { api, ApiError, errorMessage } from "@/lib/api";
 import { Lock, Mail, ArrowRight, AlertCircle, Sparkles } from "lucide-react";
 
 export default function LoginPage() {
@@ -14,40 +15,31 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const [unverified, setUnverified] = useState(false);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setErrorMsg(null);
 
     try {
-      if (!isSupabaseConfigured()) {
-        router.push("/home");
-        return;
+      await api("/api/account/sign-in", "POST", { email, password });
+      router.push("/home");
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "EMAIL_NOT_VERIFIED") {
+        setUnverified(true);
+        api("/api/account/resend-code", "POST", { email }).catch(() => {});
+      } else {
+        setErrorMsg(errorMessage(err));
       }
-
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) throw error;
-      
-      if (data.session) {
-        router.push("/home");
-      }
-    } catch (err: any) {
-      let finalError = err?.message || "An unexpected authentication error occurred.";
-      if (typeof window !== "undefined" && !navigator.onLine) {
-        finalError = "No internet connection. Please check your network and try again.";
-      } else if (err?.message === "Failed to fetch") {
-        finalError = "Unable to reach the server. Please check your internet connection.";
-      } else if (err?.message?.includes("Invalid login credentials")) {
-        finalError = "Incorrect email or password. Please try again.";
-      }
-      setErrorMsg(finalError);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleVerified = (signedIn: boolean) => {
+    if (signedIn) router.push("/home");
+    else setUnverified(false);
   };
 
   return (
@@ -75,6 +67,9 @@ export default function LoginPage() {
       </header>
 
       <main className="max-w-md w-full mx-auto my-auto py-12">
+        {unverified ? (
+          <VerifyEmailForm email={email} onVerified={handleVerified} />
+        ) : (
         <div className="bg-surfaceCard border border-surfaceBorder rounded-3xl p-8 shadow-derma-lg">
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-accent/20 mb-4">
@@ -155,6 +150,7 @@ export default function LoginPage() {
             </Link>
           </div>
         </div>
+        )}
       </main>
 
       <footer className="text-center text-xs text-primaryText/50 py-4">

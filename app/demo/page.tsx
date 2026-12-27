@@ -1,7 +1,7 @@
 "use client";
 
-// Public demo. Keep this page free of Supabase and API imports: it must work
-// with no account, database or Gemini key.
+// Public demo. Keep this page free of database, auth and API imports: it must
+// work with no account, no database and no API key.
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";

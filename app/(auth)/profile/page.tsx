@@ -2,76 +2,26 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { supabase, isSupabaseConfigured } from "@/utils/supabase/client";
-import { User, Droplets, Sun, AlertTriangle, Lock, Sliders, ArrowLeft, ShieldCheck, Target, ShieldAlert, Cloud } from "lucide-react";
-
-interface UserProfile {
-  name?: string;
-  skin_type?: string;
-  skin_shade?: string;
-  skin_goals?: string[];
-  barrier_health?: string;
-  climate?: string;
-  allergies?: string[];
-  updated_at?: string;
-}
-
-const SHADE_COLORS: Record<string, { color: string; border: string }> = {
-  Fair: { color: "#F7E2D6", border: "#E5C8B8" },
-  Medium: { color: "#E0B388", border: "#C99A6E" },
-  Olive: { color: "#C68E5D", border: "#AD7646" },
-  Deep: { color: "#794E32", border: "#5E3921" },
-};
+import { useRouter } from "next/navigation";
+import { api, errorMessage } from "@/lib/api";
+import { SKIN_SHADES, type SkinProfile } from "@/lib/skinProfile";
+import { Droplets, Sun, AlertTriangle, Lock, Sliders, ArrowLeft, ShieldCheck, Target, ShieldAlert, Cloud } from "lucide-react";
 
 export default function ProfilePage() {
-  const [profile, setProfile] = useState<UserProfile>({
-    name: "Derma AI User",
-    skin_type: "Combo",
-    skin_shade: "Medium",
-    skin_goals: [],
-    barrier_health: "Normal",
-    climate: "Moderate",
-    allergies: ["Synthetic Fragrance", "Parabens & Preservatives", "Sulfates (SLS/SLES)"],
-    updated_at: new Date().toISOString(),
-  });
-  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+  const [profile, setProfile] = useState<SkinProfile | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    loadProfileData();
-  }, []);
+    api<{ profile: SkinProfile | null }>("/api/profile")
+      .then(({ profile }) => {
+        if (profile) setProfile(profile);
+        else router.replace("/wizard");
+      })
+      .catch((err) => setErrorMsg(errorMessage(err)));
+  }, [router]);
 
-  const loadProfileData = async () => {
-    setLoading(true);
-    try {
-      if (typeof window !== "undefined") {
-        const local = localStorage.getItem("derma_user_profile");
-        if (local) {
-          setProfile(JSON.parse(local));
-        }
-      }
-
-      if (isSupabaseConfigured()) {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          const { data, error } = await supabase
-            .from("users_profiles")
-            .select("*")
-            .eq("id", user.id)
-            .single();
-
-          if (data && !error) {
-            setProfile(data);
-          }
-        }
-      }
-    } catch (err) {
-      console.warn("Using local profile state:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const shadeInfo = SHADE_COLORS[profile.skin_shade || "Medium"] || SHADE_COLORS.Medium;
+  const shadeInfo = SKIN_SHADES.find((shade) => shade.id === profile?.skin_shade);
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto font-sans">
@@ -96,7 +46,7 @@ export default function ProfilePage() {
             </span>
           </div>
           <p className="text-sm text-primaryText/70 font-light mt-1">
-            Personal dermatological characteristics used by the Gemini AI scanning engine.
+            Personal dermatological characteristics used by the AI scanning engine.
           </p>
         </div>
 
@@ -111,7 +61,12 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {loading ? (
+      {errorMsg ? (
+        <div role="alert" className="p-4 rounded-xl bg-red-100/80 border border-red-200 text-red-800 text-xs flex items-center gap-3">
+          <AlertTriangle className="w-5 h-5 flex-shrink-0 text-red-600" />
+          <span>{errorMsg}</span>
+        </div>
+      ) : !profile ? (
         <div className="p-8 rounded-3xl bg-surfaceCard border border-surfaceBorder animate-pulse space-y-6">
           <div className="h-6 w-48 bg-surfaceBorder rounded" />
           <div className="h-20 w-full bg-surfaceBorder/60 rounded-2xl" />
@@ -123,21 +78,21 @@ export default function ProfilePage() {
           <div className="bg-surfaceCard border border-surfaceBorder rounded-3xl p-8 shadow-derma flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-center gap-4">
               <div className="w-16 h-16 rounded-full bg-accent text-primaryText font-editorial text-3xl font-bold flex items-center justify-center shadow-inner">
-                {(profile.name || "D")[0]}
+                {profile.name[0]}
               </div>
               <div>
                 <h2 className="font-editorial text-3xl font-light text-primaryText">
-                  {profile.name || "Derma User"}
+                  {profile.name}
                 </h2>
                 <p className="text-xs text-primaryText/60 font-light mt-1">
-                  Profile protected with Supabase Row Level Security (RLS)
+                  Only visible to you when you are signed in
                 </p>
               </div>
             </div>
 
             <div className="px-4 py-2 rounded-2xl bg-surface border border-surfaceBorder text-xs text-primaryText/70 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Encrypted User Profile</span>
+              <span>Private Skin Profile</span>
             </div>
           </div>
 
@@ -152,7 +107,7 @@ export default function ProfilePage() {
               </div>
               <div className="p-4 rounded-2xl bg-surface border border-surfaceBorder/60 flex items-center justify-between">
                 <span className="font-editorial text-2xl font-bold text-primaryText">
-                  {profile.skin_type || "Combo"}
+                  {profile.skin_type}
                 </span>
               </div>
             </div>
@@ -165,7 +120,7 @@ export default function ProfilePage() {
               </div>
               <div className="p-4 rounded-2xl bg-surface border border-surfaceBorder/60 flex items-center justify-between">
                 <span className="font-editorial text-2xl font-bold text-primaryText">
-                  {profile.barrier_health || "Normal"}
+                  {profile.barrier_health}
                 </span>
               </div>
             </div>
@@ -179,10 +134,10 @@ export default function ProfilePage() {
               <div className="p-4 rounded-2xl bg-surface border border-surfaceBorder/60 flex items-center gap-4">
                 <div
                   className="w-10 h-10 rounded-full border-2 shadow-sm flex-shrink-0"
-                  style={{ backgroundColor: shadeInfo.color, borderColor: shadeInfo.border }}
+                  style={{ backgroundColor: shadeInfo?.color, borderColor: shadeInfo?.border }}
                 />
                 <span className="font-editorial text-2xl font-bold text-primaryText block">
-                  {profile.skin_shade || "Medium"}
+                  {profile.skin_shade}
                 </span>
               </div>
             </div>
@@ -195,7 +150,7 @@ export default function ProfilePage() {
               </div>
               <div className="p-4 rounded-2xl bg-surface border border-surfaceBorder/60 flex items-center justify-between">
                 <span className="font-editorial text-2xl font-bold text-primaryText">
-                  {profile.climate || "Moderate"}
+                  {profile.climate}
                 </span>
               </div>
             </div>
@@ -208,7 +163,7 @@ export default function ProfilePage() {
               <Target className="w-5 h-5 text-accent" />
               <span>Primary Skin Goals</span>
             </div>
-            {profile.skin_goals && profile.skin_goals.length > 0 ? (
+            {profile.skin_goals.length > 0 ? (
               <div className="flex flex-wrap gap-2.5 pt-2">
                 {profile.skin_goals.map((goal) => (
                   <span
@@ -234,11 +189,11 @@ export default function ProfilePage() {
                 <span>Flagged Allergies & Sensitivities</span>
               </div>
               <span className="text-xs uppercase tracking-wider font-semibold text-accent hidden sm:block">
-                {profile.allergies?.length || 0} Triggers Active
+                {profile.allergies.length} Triggers Active
               </span>
             </div>
 
-            {profile.allergies && profile.allergies.length > 0 ? (
+            {profile.allergies.length > 0 ? (
               <div className="flex flex-wrap gap-2.5 pt-2">
                 {profile.allergies.map((allergy) => (
                   <span

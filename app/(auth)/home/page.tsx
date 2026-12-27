@@ -2,26 +2,19 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { supabase, isSupabaseConfigured } from "@/utils/supabase/client";
+import { useRouter } from "next/navigation";
 import { Sparkles, Camera, UploadCloud, FileText, AlertTriangle, RefreshCw, X, User, Sliders, Shield, ArrowRight, History } from "lucide-react";
-import ScanResultCard, { type ScanResult } from "@/components/ScanResultCard";
+import ScanResultCard from "@/components/ScanResultCard";
+import { api, ApiError, errorMessage as describeError } from "@/lib/api";
+import { prepareImage } from "@/lib/prepareImage";
+import { DAILY_SCAN_LIMIT, IMAGE_MIME_TYPES, MAX_INGREDIENTS_CHARS, MAX_PRODUCT_NAME_CHARS, type ScanResult } from "@/lib/scan";
+import type { SkinProfile } from "@/lib/skinProfile";
 
 type ScanMode = "manual" | "upload" | "camera";
 
-interface UserProfile {
-  name?: string;
-  skin_type?: string;
-  skin_shade?: string;
-  allergies?: string[];
-}
-
 export default function HomePage() {
-  const [profile, setProfile] = useState<UserProfile>({
-    name: "Derma AI User",
-    skin_type: "Combo",
-    skin_shade: "Medium",
-    allergies: ["Fragrance", "Parabens", "Sulfates"],
-  });
+  const router = useRouter();
+  const [profile, setProfile] = useState<SkinProfile | null>(null);
 
   const [scanMode, setScanMode] = useState<ScanMode>("manual");
   const [productName, setProductName] = useState("");
@@ -34,84 +27,62 @@ export default function HomePage() {
   const [cameraError, setCameraError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   // Analysis Loading & Result State
   const [analyzing, setAnalyzing] = useState(false);
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [scansLeft, setScansLeft] = useState<number | null>(null);
 
   useEffect(() => {
-    loadUserProfile();
-  }, []);
+    api<{ profile: SkinProfile | null }>("/api/profile")
+      .then(({ profile }) => {
+        if (profile) setProfile(profile);
+        else router.replace("/wizard");
+      })
+      .catch((err) => setErrorMessage(describeError(err)));
+  }, [router]);
 
-  const loadUserProfile = async () => {
-    try {
-      if (typeof window !== "undefined") {
-        const local = localStorage.getItem("derma_user_profile");
-        if (local) {
-          setProfile(JSON.parse(local));
-        }
-      }
-
-      if (isSupabaseConfigured()) {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          const { data, error } = await supabase
-            .from("users_profiles")
-            .select("*")
-            .eq("id", user.id)
-            .single();
-
-          if (data && !error) {
-            setProfile(data);
-          }
-        }
-      }
-    } catch (err) {
-      console.warn("Using default profile preview:", err);
-    }
+  const stopCamera = () => {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    setCameraActive(false);
   };
-
-  useEffect(() => {
-    if (scanMode === "camera") {
-      startCamera();
-    } else {
-      stopCamera();
-    }
-
-    return () => {
-      stopCamera();
-    };
-  }, [scanMode]);
 
   const startCamera = async () => {
     setCameraError(null);
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraError("Camera access is not supported by your browser.");
+      return;
+    }
     try {
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
-        });
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          setCameraActive(true);
-        }
-      } else {
-        setCameraError("Camera access is not supported by your browser.");
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      if (!videoRef.current) {
+        // The user left the camera tab while the permission prompt was open.
+        stream.getTracks().forEach((track) => track.stop());
+        return;
       }
-    } catch (err: any) {
+      streamRef.current = stream;
+      videoRef.current.srcObject = stream;
+      setCameraActive(true);
+    } catch (err) {
       console.warn("Camera permission error:", err);
       setCameraError("Camera permission denied. Please select Image Upload instead.");
-      setCameraActive(false);
     }
   };
 
-  const stopCamera = () => {
-    if (videoRef.current && videoRef.current.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      stream.getTracks().forEach((track) => track.stop());
-      videoRef.current.srcObject = null;
-      setCameraActive(false);
-    }
+  // Turn the camera off when leaving the page.
+  useEffect(() => () => streamRef.current?.getTracks().forEach((track) => track.stop()), []);
+
+  const selectMode = (mode: ScanMode) => {
+    setErrorMessage(null);
+    if (mode === scanMode) return;
+    stopCamera();
+    setImagePreview(null);
+    setImageBase64(null);
+    setScanMode(mode);
+    if (mode === "camera") startCamera();
   };
 
   const capturePhoto = () => {
@@ -131,16 +102,16 @@ export default function HomePage() {
     }
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const result = reader.result as string;
-        setImagePreview(result);
-        setImageBase64(result);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    setErrorMessage(null);
+    try {
+      const result = await prepareImage(file);
+      setImagePreview(result);
+      setImageBase64(result);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "That image could not be opened.");
     }
   };
 
@@ -167,42 +138,17 @@ export default function HomePage() {
     setScanResult(null);
 
     try {
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (isSupabaseConfigured()) {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session) headers.Authorization = `Bearer ${session.access_token}`;
-      }
-
-      const res = await fetch("/api/analyze", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          productName: productName.trim() || undefined,
-          ingredientsText: scanMode === "manual" ? manualText : undefined,
-          imageBase64: scanMode !== "manual" ? imageBase64 : undefined,
-          profileOverride: profile,
-        }),
+      const data = await api<{ scan: ScanResult; saved: boolean; remaining: number }>("/api/analyze", "POST", {
+        productName: productName.trim() || undefined,
+        ingredientsText: scanMode === "manual" ? manualText : undefined,
+        imageBase64: scanMode !== "manual" ? imageBase64 : undefined,
       });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to complete dermatological analysis.");
-      }
-
-      if (data.scan) {
-        setScanResult(data.scan);
-
-        if (typeof window !== "undefined") {
-          const localHistory = localStorage.getItem("derma_scans_history");
-          const historyArr = localHistory ? JSON.parse(localHistory) : [];
-          historyArr.unshift(data.scan);
-          localStorage.setItem("derma_scans_history", JSON.stringify(historyArr));
-        }
-      }
-    } catch (err: any) {
-      console.error("Scan submission error:", err);
-      setErrorMessage(err.message || "An unexpected error occurred during scanning.");
+      setScanResult(data.scan);
+      setScansLeft(data.remaining);
+      if (!data.saved) setErrorMessage("Your result is below, but it could not be saved to your history.");
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "DAILY_LIMIT_REACHED") setScansLeft(0);
+      setErrorMessage(describeError(err));
     } finally {
       setAnalyzing(false);
     }
@@ -219,18 +165,18 @@ export default function HomePage() {
             <span>Active Skin Persona</span>
           </div>
           <h1 className="font-editorial text-3xl md:text-4xl font-light text-primaryText mb-2">
-            Welcome, <span className="font-normal italic">{profile.name || "Derma User"}</span>
+            Welcome, <span className="font-normal italic">{profile?.name ?? "..."}</span>
           </h1>
           
           <div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
             <span className="px-3 py-1 rounded-full bg-surface border border-surfaceBorder font-medium">
-              Skin Type: <strong className="text-primaryText">{profile.skin_type || "Combo"}</strong>
+              Skin Type: <strong className="text-primaryText">{profile?.skin_type ?? "..."}</strong>
             </span>
             <span className="px-3 py-1 rounded-full bg-surface border border-surfaceBorder font-medium">
-              Shade: <strong className="text-primaryText">{profile.skin_shade || "Medium"}</strong>
+              Shade: <strong className="text-primaryText">{profile?.skin_shade ?? "..."}</strong>
             </span>
             <span className="px-3 py-1 rounded-full bg-surface border border-surfaceBorder font-medium text-amber-900 bg-amber-50">
-              Sensitivities: <strong>{profile.allergies?.length || 0} active</strong>
+              Sensitivities: <strong>{profile?.allergies.length ?? 0} active</strong>
             </span>
           </div>
         </div>
@@ -285,6 +231,7 @@ export default function HomePage() {
             type="text"
             value={productName}
             onChange={(e) => setProductName(e.target.value)}
+            maxLength={MAX_PRODUCT_NAME_CHARS}
             placeholder="e.g. CeraVe Hydrating Cleanser"
             className="w-full px-4 py-3.5 rounded-2xl bg-surface border border-surfaceBorder text-primaryText placeholder-primaryText/40 focus:outline-none focus:border-accent text-sm"
           />
@@ -294,7 +241,7 @@ export default function HomePage() {
         <div className="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-surface border border-surfaceBorder mb-6">
           <button
             type="button"
-            onClick={() => { setScanMode("manual"); setErrorMessage(null); }}
+            onClick={() => selectMode("manual")}
             className={`py-3 px-4 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 ${
               scanMode === "manual"
                 ? "bg-accent text-primaryText shadow-sm"
@@ -307,7 +254,7 @@ export default function HomePage() {
 
           <button
             type="button"
-            onClick={() => { setScanMode("upload"); setErrorMessage(null); }}
+            onClick={() => selectMode("upload")}
             className={`py-3 px-4 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 ${
               scanMode === "upload"
                 ? "bg-accent text-primaryText shadow-sm"
@@ -320,7 +267,7 @@ export default function HomePage() {
 
           <button
             type="button"
-            onClick={() => { setScanMode("camera"); setErrorMessage(null); }}
+            onClick={() => selectMode("camera")}
             className={`py-3 px-4 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 ${
               scanMode === "camera"
                 ? "bg-accent text-primaryText shadow-sm"
@@ -342,6 +289,7 @@ export default function HomePage() {
               rows={5}
               value={manualText}
               onChange={(e) => setManualText(e.target.value)}
+              maxLength={MAX_INGREDIENTS_CHARS}
               placeholder="Aqua / Water, Glycerin, Squalane, Niacinamide, Cetearyl Alcohol, Fragrance, Salicylic Acid..."
               className="w-full p-4 rounded-2xl bg-surface border border-surfaceBorder text-primaryText placeholder-primaryText/40 focus:outline-none focus:border-accent text-sm leading-relaxed"
             />
@@ -357,6 +305,7 @@ export default function HomePage() {
 
             {imagePreview ? (
               <div className="relative rounded-2xl overflow-hidden border border-surfaceBorder bg-surface p-2 flex flex-col items-center">
+                {/* eslint-disable-next-line @next/next/no-img-element -- in-memory preview, nothing to optimize */}
                 <img
                   src={imagePreview}
                   alt="Uploaded label preview"
@@ -378,11 +327,11 @@ export default function HomePage() {
                   Click to select label image
                 </span>
                 <span className="text-xs text-primaryText/60">
-                  Supports PNG, JPG, WEBP up to 10MB
+                  Supports JPEG, PNG and WebP. Photos are never stored.
                 </span>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={IMAGE_MIME_TYPES.join(",")}
                   onChange={handleFileUpload}
                   className="hidden"
                 />
@@ -400,6 +349,7 @@ export default function HomePage() {
 
             {imagePreview ? (
               <div className="relative rounded-2xl overflow-hidden border border-surfaceBorder bg-surface p-2 flex flex-col items-center">
+                {/* eslint-disable-next-line @next/next/no-img-element -- in-memory preview, nothing to optimize */}
                 <img
                   src={imagePreview}
                   alt="Captured photo preview"
@@ -452,13 +402,17 @@ export default function HomePage() {
         <div className="mt-8 pt-6 border-t border-surfaceBorder/60 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-xs text-primaryText/60 flex items-center gap-1.5">
             <Shield className="w-4 h-4 text-accent" />
-            <span>Secure AI Analysis</span>
+            <span>
+              {scansLeft === null
+                ? `Up to ${DAILY_SCAN_LIMIT} scans per day`
+                : `${scansLeft} of ${DAILY_SCAN_LIMIT} scans left today`}
+            </span>
           </div>
 
           <button
             type="button"
             onClick={handleAnalyze}
-            disabled={analyzing}
+            disabled={analyzing || !profile}
             className="w-full sm:w-auto px-10 py-4 rounded-full bg-accent hover:bg-accentHover text-primaryText font-medium text-sm transition-all shadow-derma-lg flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {analyzing ? (

@@ -1,6 +1,6 @@
 // Sample data for the public /demo page. Every product is fictional and every
 // verdict is hand-written: nothing here comes from Gemini or a database.
-import type { ScanResult } from "@/components/ScanResultCard";
+import type { ScanResult } from "@/lib/scan";
 
 export type DemoFit = "Good match" | "Use with caution" | "Conflict";
 

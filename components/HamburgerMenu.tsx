@@ -1,69 +1,51 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
-import { supabase, isSupabaseConfigured } from "@/utils/supabase/client";
+import { api, clearLegacyStorage, errorMessage } from "@/lib/api";
 import { Menu, X, Home, History, User, Info, Shield, FileText, LogOut, Trash2 } from "lucide-react";
+
+const noopSubscribe = () => () => {};
 
 export default function HamburgerMenu() {
   const [isOpen, setIsOpen] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   
   const router = useRouter();
   const pathname = usePathname();
 
-  // Ensure portals only render on the client side to prevent hydration errors
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // False on the server and during hydration, so the portal only renders in the browser
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   const toggleMenu = () => setIsOpen(!isOpen);
 
   const handleSignOut = async () => {
-    if (isSupabaseConfigured()) {
-      await supabase.auth.signOut();
+    try {
+      await api("/api/account/sign-out", "POST");
+      clearLegacyStorage();
+      setIsOpen(false);
+      router.push("/login");
+    } catch (err) {
+      setActionError(errorMessage(err));
     }
-    if (typeof window !== "undefined") {
-      sessionStorage.clear();
-      localStorage.removeItem("derma_user_profile");
-    }
-    setIsOpen(false);
-    router.push("/login");
   };
 
   const handleDeleteAccount = async () => {
     setDeleting(true);
-    
+    setActionError(null);
     try {
-      if (isSupabaseConfigured()) {
-        const { data: { user } } = await supabase.auth.getUser();
-        
-        if (user) {
-          // Delete profile and scan history data (RLS allows users to delete their own rows)
-          await supabase.from("users_profiles").delete().eq("id", user.id);
-          await supabase.from("scans").delete().eq("user_id", user.id);
-          
-          // Sign out the user
-          await supabase.auth.signOut();
-        }
-      }
-      
-      if (typeof window !== "undefined") {
-        sessionStorage.clear();
-        localStorage.removeItem("derma_user_profile");
-        localStorage.removeItem("derma_scans_history");
-      }
-      
+      await api("/api/account", "DELETE");
+      clearLegacyStorage();
       setIsOpen(false);
       setShowDeleteModal(false);
       router.push("/");
-    } catch (error) {
-      console.error("Error deleting account:", error);
+    } catch (err) {
+      setActionError(errorMessage(err));
     } finally {
       setDeleting(false);
     }
@@ -158,6 +140,9 @@ export default function HamburgerMenu() {
 
             {/* Footer / Actions */}
             <div className="pt-6 border-t border-surfaceBorder/60 space-y-3">
+              {actionError && !showDeleteModal && (
+                <p role="alert" className="text-xs text-red-700">{actionError}</p>
+              )}
               <button
                 onClick={handleSignOut}
                 className="w-full flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl bg-surface border border-surfaceBorder text-primaryText text-sm font-medium hover:bg-surfaceCard transition-all"
@@ -167,7 +152,10 @@ export default function HamburgerMenu() {
               </button>
 
               <button
-                onClick={() => setShowDeleteModal(true)}
+                onClick={() => {
+                  setActionError(null);
+                  setShowDeleteModal(true);
+                }}
                 className="w-full flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl border border-transparent text-red-700 text-sm font-medium hover:bg-red-50 hover:border-red-200 transition-all"
               >
                 <Trash2 className="w-4 h-4" />
@@ -182,8 +170,9 @@ export default function HamburgerMenu() {
               <div className="bg-primaryBG border border-surfaceBorder rounded-3xl p-8 max-w-sm w-full space-y-5 shadow-2xl">
                 <h3 className="font-editorial text-2xl font-bold text-primaryText">Delete Account?</h3>
                 <p className="text-sm text-primaryText/80 font-light leading-relaxed">
-                  This action is permanent. Your skin profile and all scan history will be securely erased from the database.
+                  This action is permanent. Your account, skin profile and all scan history will be erased from the database.
                 </p>
+                {actionError && <p role="alert" className="text-xs text-red-700">{actionError}</p>}
                 <div className="flex justify-end gap-3 pt-2">
                   <button
                     onClick={() => setShowDeleteModal(false)}

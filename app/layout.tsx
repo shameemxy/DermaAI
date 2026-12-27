@@ -1,64 +1,27 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import localFont from "next/font/local";
+import type { Metadata, Viewport } from "next";
+import { Hanken_Grotesk, Noto_Serif_Display } from "next/font/google";
 import "./globals.css";
 
-// Primary sans-serif font for body UI elements
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-});
+const sans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-sans" });
 
-// Custom "Silver Editorial" font configuration
-const silverEditorial = localFont({
-  src: [
-    {
-      path: "../public/fonts/TheSilverEditorial-Regular.woff",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/TheSilverEditorial-Italic.woff",
-      weight: "400",
-      style: "italic",
-    },
-  ],
-  variable: "--font-silver-editorial",
-  fallback: ["Playfair Display", "Georgia", "serif"],
-});
+const serif = Noto_Serif_Display({ subsets: ["latin"], axes: ["wdth"], variable: "--font-serif" });
+
+const description =
+  "Paste a skincare ingredient list or photograph the label, and see how each ingredient suits your skin.";
 
 export const metadata: Metadata = {
-  title: "DermaAI | Personalized Skincare Scanner",
-  description: "Advanced AI-powered dermatological analysis for safe and compatible skincare products.",
-  
-  // This helps with SEO and how your link looks when shared
-  openGraph: {
-    title: "DermaAI | Skincare Intelligence",
-    description: "Scan product ingredients against your unique skin profile using Gemini AI.",
-    siteName: "DermaAI",
-    type: "website",
-  },
-  
-  // Customizes the Apple Home Screen appearance
-  appleWebApp: {
-    title: "DermaAI",
-    statusBarStyle: "black-translucent",
-  },
+  title: "DermaAI | Check skincare ingredients against your skin",
+  description,
+  openGraph: { title: "DermaAI", description, siteName: "DermaAI", type: "website" },
+  appleWebApp: { title: "DermaAI", statusBarStyle: "default" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#FAF6EF" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${silverEditorial.variable}`}
-    >
-      <body className="min-h-screen bg-primaryBG text-primaryText antialiased selection:bg-accent selection:text-primaryText">
-        {children}
-      </body>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+      <body className="min-h-dvh bg-cream font-sans text-base leading-normal text-espresso antialiased">{children}</body>
     </html>
   );
 }

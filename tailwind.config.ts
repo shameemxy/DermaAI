@@ -1,33 +1,27 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./lib/verdict.ts"],
   theme: {
     extend: {
       colors: {
-        // DermaAI Brand Aesthetic Palette
-        primaryText: "#4A3E38",      // Deep Espresso Brown
-        primaryBG: "#FAF1E8",        // Creamy Off-White
-        accent: "#D6A87E",           // Mid-tone Sandy Beige / Nude
-        accentHover: "#C2946A",      // Darker Nude for interactive hover states
-        surface: "#E6D4C3",          // Lighter Sand tone (Cards, Inputs)
-        surfaceCard: "#F3E8DC",      // Soft elevation card surface
-        surfaceBorder: "#D8C3B0",    // Subtle divider border
-        espressoDark: "#342B27",     // Rich dark accent
-        beigeLight: "#FAF5F0",       // Soft inner pill tint
+        cream: "#FAF6EF", // panels
+        beige: "#E9DFD1", // backdrop, soft pills
+        taupe: "#D6C4AE", // hairlines, tracks
+        mocha: "#B99B7D", // muted accents, text on espresso
+        chocolate: "#6F4E37", // secondary text, hover fills
+        espresso: "#33261D", // text, primary buttons
+        // For ingredient verdicts only, never decoration.
+        sage: { DEFAULT: "#55614A", tint: "#DFE1CF" },
+        terracotta: { DEFAULT: "#9A4B36", tint: "#F1DCCF" },
       },
       fontFamily: {
-        editorial: ["var(--font-silver-editorial)", "Georgia", "serif"],
-        sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
-      boxShadow: {
-        'derma': '0 4px 20px -2px rgba(74, 62, 56, 0.08)',
-        'derma-lg': '0 10px 30px -4px rgba(74, 62, 56, 0.12)',
-      }
+      borderRadius: { panel: "34px", sheet: "32px", card: "24px", tile: "20px", control: "18px" },
+      boxShadow: { lift: "0 8px 20px -6px rgb(51 38 29 / 0.18)" },
+      transitionTimingFunction: { out: "cubic-bezier(0.2, 0.7, 0.2, 1)" },
     },
   },
   plugins: [],

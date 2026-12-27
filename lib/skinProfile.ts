@@ -3,11 +3,11 @@
 import { z } from "zod";
 
 export const SKIN_TYPES = [
-  { id: "Oily", title: "Oily", desc: "Prone to shine, enlarged pores, and excess sebum production." },
-  { id: "Dry", title: "Dry", desc: "Feels tight, flaky, or dehydrated with reduced natural oils." },
-  { id: "Combo", title: "Combination", desc: "Oily T-zone (forehead/nose) with dry or normal cheeks." },
-  { id: "Normal", title: "Normal", desc: "Well-balanced hydration levels with minimal sensitivity." },
-  { id: "Sensitive", title: "Sensitive", desc: "Easily irritated, reactive to active ingredients or fragrance." },
+  { id: "Oily", title: "Oily", desc: "Shiny by midday, with visible pores." },
+  { id: "Dry", title: "Dry", desc: "Tight, rough or flaky." },
+  { id: "Combo", title: "Combination", desc: "Oily forehead and nose, with normal or dry cheeks." },
+  { id: "Normal", title: "Normal", desc: "Neither oily nor dry, and rarely reacts." },
+  { id: "Sensitive", title: "Sensitive", desc: "Often red, itchy or stinging after new products." },
 ] as const;
 
 export const SKIN_SHADES = [
@@ -26,16 +26,16 @@ export const SKIN_GOALS = [
 ] as const;
 
 export const BARRIER_HEALTH = [
-  { id: "Resilient", title: "Resilient", desc: "Can handle strong actives and exfoliants well." },
-  { id: "Normal", title: "Normal", desc: "Reacts normally, occasional mild stinging with new harsh products." },
-  { id: "Compromised", title: "Compromised", desc: "Currently feels tight, stinging, or peeling. Needs extreme gentle care." },
+  { id: "Resilient", title: "Resilient", desc: "Handles strong acids and retinol without trouble." },
+  { id: "Normal", title: "Normal", desc: "Now and then a new, strong product stings a little." },
+  { id: "Compromised", title: "Compromised", desc: "Feels tight, stings or peels at the moment." },
 ] as const;
 
 export const CLIMATES = [
-  { id: "Hot & Humid", title: "Hot & Humid", desc: "High moisture in the air, prone to sweating." },
-  { id: "Cold & Dry", title: "Cold & Dry", desc: "Low humidity, indoor heating, strips skin moisture." },
-  { id: "Moderate", title: "Moderate / Balanced", desc: "Mild, balanced environment." },
-  { id: "Polluted", title: "High Urban Pollution", desc: "City environment, needs heavy antioxidant protection." },
+  { id: "Hot & Humid", title: "Hot and humid", desc: "Sticky air. You sweat easily." },
+  { id: "Cold & Dry", title: "Cold and dry", desc: "Low humidity or indoor heating that dries skin out." },
+  { id: "Moderate", title: "Mild", desc: "Neither very humid nor very dry." },
+  { id: "Polluted", title: "Polluted city air", desc: "Heavy traffic or smog on most days." },
 ] as const;
 
 export const ALLERGY_OPTIONS = [
@@ -54,6 +54,11 @@ export const ALLERGY_OPTIONS = [
   "Chemical UV Filters",
   "Lanolin",
 ] as const;
+
+// Goals and avoid-list entries are stored exactly as written above, so only the
+// way they are shown changes: "Salicylic Acid (BHA)" reads "Salicylic acid (BHA)".
+export const sentenceCase = (text: string) => text.replace(/ [A-Z](?=[a-z])/g, (letter) => letter.toLowerCase());
+export const midSentence = (text: string) => sentenceCase(text).replace(/^[A-Z](?=[a-z])/, (letter) => letter.toLowerCase());
 
 export const MAX_NAME_CHARS = 80;
 

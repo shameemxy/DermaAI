@@ -2,43 +2,222 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --color-primary-text: #4A3E38;
-  --color-primary-bg: #FAF1E8;
-  --color-accent: #D6A87E;
-  --color-surface: #E6D4C3;
+@layer base {
+  /* The page behind an open drawer must not scroll. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid #33261d;
+    outline-offset: 3px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: #faf6ef;
+  }
+
+  ::selection {
+    background: #33261d;
+    color: #faf6ef;
+  }
 }
 
-body {
-  color: var(--color-primary-text);
-  background-color: var(--color-primary-bg);
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
-  min-height: 100vh;
-  margin: 0;
-  padding: 0;
-  -webkit-font-smoothing: antialiased;
+@layer components {
+  .display {
+    @apply font-serif font-medium leading-[1.08] tracking-[-0.015em];
+    font-stretch: 87.5%;
+    text-wrap: balance;
+  }
+
+  /* Three tall panels side by side on a desktop, two columns on a tablet, one column on a phone. */
+  .frame {
+    @apply grid min-h-dvh bg-beige max-md:bg-cream md:grid-cols-2 md:grid-rows-[auto_1fr] md:items-start md:gap-5 md:p-5 md:pb-28;
+    @apply xl:h-dvh xl:min-h-[740px] xl:grid-cols-3 xl:grid-rows-[minmax(0,1fr)] xl:items-stretch xl:gap-6 xl:p-6;
+  }
+
+  .panel {
+    @apply relative flex min-w-0 flex-col bg-cream md:overflow-hidden md:rounded-panel;
+  }
+
+  .slot-photo {
+    @apply xl:col-start-3 xl:row-start-1;
+  }
+
+  .slot-sheet {
+    @apply md:col-start-2 md:row-span-2 md:row-start-1 xl:row-span-1;
+  }
+
+  /* Inside a panel, this part scrolls on a desktop so the navigation stays put. */
+  .scroll {
+    @apply xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:overscroll-contain;
+    scrollbar-width: thin;
+    scrollbar-color: #d6c4ae transparent;
+  }
+
+  /* The card's top edge steps down from right to left in one curve. */
+  .wave {
+    --rise: 38px;
+    --r: 24px;
+    border-radius: var(--r);
+  }
+
+  @supports (clip-path: shape(from 0 0, hline to 1px, close)) {
+    .wave {
+      border-radius: 0;
+      clip-path: shape(
+        from 0 calc(var(--rise) + var(--r)),
+        curve to var(--r) var(--rise) with 0 calc(var(--rise) + var(--r) * 0.45) / calc(var(--r) * 0.45) var(--rise),
+        hline to 38%,
+        curve to 82% 0 with 58% var(--rise) / 64% 0,
+        hline to calc(100% - var(--r)),
+        curve to 100% var(--r) with calc(100% - var(--r) * 0.45) 0 / 100% calc(var(--r) * 0.45),
+        vline to calc(100% - var(--r)),
+        curve to calc(100% - var(--r)) 100% with 100% calc(100% - var(--r) * 0.45) / calc(100% - var(--r) * 0.45) 100%,
+        hline to var(--r),
+        curve to 0 calc(100% - var(--r)) with calc(var(--r) * 0.45) 100% / 0 calc(100% - var(--r) * 0.45),
+        close
+      );
+    }
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-3 rounded-full px-6 text-[15px] font-medium transition duration-200 ease-out;
+    @apply active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  }
+
+  .btn-dark {
+    @apply btn bg-espresso bg-gradient-to-b from-[#443327] to-[#291d15] text-cream hover:from-chocolate hover:to-[#4a3425];
+  }
+
+  .btn-light {
+    @apply btn bg-cream text-espresso hover:bg-beige;
+  }
+
+  .btn-soft {
+    @apply btn bg-beige text-espresso hover:bg-taupe;
+  }
+
+  /* The full-width button at the foot of a sheet. */
+  .btn-block {
+    @apply min-h-14 w-full rounded-tile text-[17px];
+  }
+
+  .btn-round {
+    @apply grid size-11 shrink-0 place-items-center rounded-[16px] transition duration-200 ease-out active:scale-[0.96];
+  }
+
+  .link {
+    @apply underline decoration-mocha decoration-1 underline-offset-4 transition-colors duration-200 hover:decoration-espresso;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-espresso;
+  }
+
+  .field {
+    @apply w-full rounded-control border border-chocolate/65 bg-cream px-4 py-3 text-base text-espresso transition duration-200 placeholder:text-chocolate/80;
+    @apply hover:border-chocolate focus:border-espresso focus:outline-none focus:ring-1 focus:ring-espresso;
+  }
+
+  .alert {
+    @apply rounded-control bg-terracotta-tint px-4 py-3 text-[15px] text-terracotta;
+  }
+
+  /* Loading shapes appear once and hold still. */
+  .skeleton {
+    @apply rounded-control bg-beige;
+    animation: appear 240ms ease-out;
+  }
+
+  /* One reveal when a result opens. Set --i to the item's place in the list. */
+  .reveal {
+    animation: rise 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(min(var(--i, 0), 12) * 35ms);
+  }
+
+  .ring-fill {
+    transition: stroke-dashoffset 300ms ease-out;
+  }
+
+  .ring-draw {
+    animation: draw 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .fold {
+    @apply grid grid-rows-[0fr] transition-[grid-template-rows] duration-[260ms] ease-out;
+  }
+
+  .fold[data-open="true"] {
+    @apply grid-rows-[1fr];
+  }
+
+  .fold > div {
+    @apply invisible overflow-hidden transition-[visibility] duration-[260ms];
+  }
+
+  .fold[data-open="true"] > div {
+    @apply visible;
+  }
+
+  .tick {
+    animation: tick 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .swap {
+    animation: appear 220ms ease-out;
+  }
 }
 
-/* Custom scrollbar matching DermaAI theme */
-::-webkit-scrollbar {
-  width: 8px;
+/* Drawers use the browser's own <dialog>, which traps focus and closes on Escape. */
+dialog::backdrop {
+  background: rgb(51 38 29 / 0.5);
 }
 
-::-webkit-scrollbar-track {
-  background: #FAF1E8;
+dialog.sheet[open] {
+  animation: slide-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-::-webkit-scrollbar-thumb {
-  background: #E6D4C3;
-  border-radius: 4px;
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #D6A87E;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
-/* Custom Selection Highlight */
-::selection {
-  background-color: #D6A87E;
-  color: #4A3E38;
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--length);
+  }
+}
+
+@keyframes tick {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }

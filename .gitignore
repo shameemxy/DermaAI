@@ -28,6 +28,7 @@ yarn-error.log*
 
 # env files (CRUCIAL)
 .env
+.env.local
 .env.*
 !.env.example
 

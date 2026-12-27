@@ -22,7 +22,7 @@ export function NavBar({ items, children }: { items: NavItem[]; children?: React
   return (
     <nav
       aria-label="Main"
-      className="z-30 grid shrink-0 grid-cols-4 rounded-t-sheet border-t border-taupe/70 bg-cream px-3 pb-3 pt-2 max-xl:fixed max-xl:inset-x-0 max-xl:bottom-0 max-xl:mx-auto max-xl:max-w-lg max-xl:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-xl:shadow-[0_-10px_30px_-12px_rgb(51_38_29/0.25)] md:max-xl:border-x"
+      className="z-30 grid shrink-0 grid-cols-4 rounded-t-sheet border-t border-taupe bg-clay px-3 pb-3 pt-2 max-xl:fixed max-xl:inset-x-0 max-xl:bottom-0 max-xl:mx-auto max-xl:max-w-lg max-xl:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-xl:shadow-[0_-10px_30px_-12px_rgb(51_38_29/0.25)] md:max-xl:border-x"
     >
       {items.map(({ href, label, icon: IconShape, current }) => (
         <Link key={href} href={href} aria-current={current ? "page" : undefined} className={`${ITEM} ${current ? "font-semibold text-espresso" : "text-chocolate hover:text-espresso"}`}>
@@ -59,7 +59,7 @@ export default function AppNav() {
   );
 }
 
-const ROW = "flex min-h-14 w-full items-center border-b border-taupe/70 px-6 text-left transition-colors duration-200 hover:bg-beige";
+const ROW = "flex min-h-14 w-full items-center border-b border-taupe/70 px-6 text-left transition-colors duration-200 hover:bg-clay";
 
 function AccountMenu({ onLeave }: { onLeave: () => void }) {
   const router = useRouter();
@@ -94,7 +94,7 @@ function AccountMenu({ onLeave }: { onLeave: () => void }) {
       <div className="p-6">
         {error && <p role="alert" className="alert mb-4">{error}</p>}
         {confirming ? (
-          <div className="swap rounded-card bg-beige p-5">
+          <div className="swap rounded-card bg-clay p-5">
             <p className="font-semibold">Delete your account?</p>
             <p className="mt-1 text-[15px] text-chocolate">Your sign-in, skin persona and every scan are erased. This cannot be undone.</p>
             <div className="mt-4 flex flex-wrap gap-3">

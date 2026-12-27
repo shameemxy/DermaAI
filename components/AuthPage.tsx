@@ -43,7 +43,7 @@ export default function AuthPage({ corner, children }: { corner: ReactNode; chil
               <li key={profile.id}>
                 <Link
                   href={`/demo?as=${profile.id}`}
-                  className="group block rounded-card border border-taupe p-4 transition duration-200 ease-out hover:border-espresso hover:bg-beige/60 active:scale-[0.98]"
+                  className="group block rounded-card border border-taupe bg-clay/60 p-4 transition duration-200 ease-out hover:border-espresso hover:bg-clay active:scale-[0.98]"
                 >
                   <span className="flex items-center gap-4">
                     <span className="display grid size-14 shrink-0 place-items-center rounded-full bg-espresso text-[22px] text-cream" aria-hidden>

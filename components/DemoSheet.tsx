@@ -48,7 +48,7 @@ export default function DemoSheet({
       }
     >
       <div key={`${product.id}-${profile.id}`}>
-        <section aria-label="Verdict" className="swap -mx-1 rounded-card border border-taupe/70 p-5">
+        <section aria-label="Verdict" className="swap -mx-1 rounded-card border border-taupe bg-clay/60 p-5">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h3 className="display text-[21px]">{product.product_name}</h3>
@@ -78,7 +78,7 @@ export default function DemoSheet({
 
 export function PersonSwitch({ people, value, onChange }: { people: DemoProfile[]; value: string; onChange: (profile: DemoProfile) => void }) {
   return (
-    <div role="group" aria-label="View as" className="grid grid-cols-2 gap-1.5 rounded-tile bg-beige p-1.5">
+    <div role="group" aria-label="View as" className="grid grid-cols-2 gap-1.5 rounded-tile bg-clay p-1.5">
       {people.map((person) => (
         <button
           key={person.id}
@@ -86,7 +86,7 @@ export function PersonSwitch({ people, value, onChange }: { people: DemoProfile[
           aria-pressed={person.id === value}
           onClick={() => onChange(person)}
           className={`min-h-11 rounded-[15px] text-[15px] font-medium transition duration-200 ease-out active:scale-[0.98] ${
-            person.id === value ? "bg-espresso text-cream" : "text-chocolate hover:bg-cream hover:text-espresso"
+            person.id === value ? "bg-espresso text-cream" : "text-chocolate hover:bg-sand hover:text-espresso"
           }`}
         >
           {person.name}

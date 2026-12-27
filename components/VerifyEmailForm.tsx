@@ -66,7 +66,7 @@ export default function VerifyEmailForm({
           </p>
         )}
         {notice && (
-          <p role="status" className="swap rounded-control bg-beige px-4 py-3 text-[15px]">
+          <p role="status" className="swap rounded-control bg-clay px-4 py-3 text-[15px]">
             {notice}
           </p>
         )}

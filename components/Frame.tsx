@@ -23,7 +23,7 @@ export default function Frame({
 }) {
   return (
     <main className={`frame ${nav ? "max-md:pb-24" : ""}`}>
-      <section className="panel">
+      <section className="panel panel-warm">
         <div className="scroll">{first}</div>
         {foot}
         {nav}
@@ -93,7 +93,7 @@ export function SheetPanel({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-[linear-gradient(#433328,#33261d_340px,#faf6ef_340px)]">
+    <div className="flex min-h-0 flex-1 flex-col bg-[linear-gradient(#5e4230,#33261d_340px,#f2e9dc_340px)]">
       <header className="on-dark relative px-6 pt-7 text-cream">
         <Leaves className="absolute right-0 top-9 w-36" />
         <p className="relative text-[17px]">{kicker}</p>
@@ -101,7 +101,7 @@ export function SheetPanel({
         <div className="relative mt-3 min-h-5 max-w-[17rem] text-sm text-taupe">{text}</div>
       </header>
       {tiles && <div className="relative z-10 -mb-3 mt-6 px-3.5">{tiles}</div>}
-      <div className={`scroll rounded-t-sheet bg-cream px-6 pb-8 max-xl:flex-1 ${tiles ? "pt-9" : "mt-6 pt-7"}`}>{children}</div>
+      <div className={`scroll rounded-t-sheet bg-sand px-6 pb-8 max-xl:flex-1 ${tiles ? "pt-9" : "mt-6 pt-7"}`}>{children}</div>
     </div>
   );
 }

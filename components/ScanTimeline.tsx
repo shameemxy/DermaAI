@@ -28,7 +28,7 @@ export default function ScanTimeline({
               aria-pressed={selected === undefined ? undefined : on}
               onClick={() => onSelect(scan.id)}
               className={`relative flex min-h-[58px] w-full items-center gap-4 rounded-tile px-[11px] py-2.5 text-left transition duration-200 ease-out active:scale-[0.99] ${
-                on ? "hover:bg-beige/50 xl:!bg-beige" : "hover:bg-beige/50"
+                on ? "hover:bg-clay/50 xl:!bg-clay" : "hover:bg-clay/50"
               }`}
             >
               <Marker mark={markOf[fit]} />

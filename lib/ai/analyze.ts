@@ -107,6 +107,7 @@ EVALUATION RULES:
 - If the product contains harsh actives and Barrier Health is "Compromised", output "Not Compatible".
 - Evaluate humectants and occlusives against the climate (e.g., heavy occlusives in Hot & Humid climates may clog pores for Oily skin).
 - The reasoning MUST be a concise, 2-sentence maximum dermatological explanation that references how the ingredients support or hinder the user's Skin Goals and Barrier Health.
+- Only use the words "Analysis aborted" for invalid input. A product that does not suit the user still gets its full ingredient list, "Not Compatible" and the reason.
 
 Reply with one JSON object only, using the keys "ingredients" (array of {"name", "category"}), "compatibility_status" and "reasoning". Each category must be one of: ${CATEGORIES.join(", ")}.`;
 }

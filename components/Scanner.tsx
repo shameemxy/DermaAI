@@ -157,7 +157,7 @@ export default function Scanner() {
 
   return (
     <PhotoPanel image={stones} title="Check a product" text="Paste the list, or photograph the back of the bottle.">
-      <form onSubmit={check} aria-label="Check a product" className="rounded-card bg-beige p-2.5">
+      <form onSubmit={check} aria-label="Check a product" className="rounded-card bg-sand p-2.5">
         <div key={mode} className="swap px-2 pb-3 pt-2">
           {mode === "paste" && (
             <>
@@ -177,7 +177,7 @@ export default function Scanner() {
           )}
 
           {mode !== "paste" && image && (
-            <figure className="overflow-hidden rounded-control bg-cream">
+            <figure className="overflow-hidden rounded-control bg-clay">
               {/* eslint-disable-next-line @next/next/no-img-element -- in-memory preview, nothing to optimize */}
               <img src={image} alt="The label photo you added" className="h-40 w-full object-contain" />
               <figcaption className="border-t border-taupe px-2">
@@ -208,7 +208,7 @@ export default function Scanner() {
                 chooseFile(event.dataTransfer.files[0]);
               }}
               className={`flex min-h-[156px] cursor-pointer flex-col items-center justify-center rounded-control border border-dashed px-6 text-center transition duration-200 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-espresso ${
-                dragging ? "border-espresso bg-taupe/60" : "border-chocolate/65 bg-cream hover:border-espresso"
+                dragging ? "border-espresso bg-taupe/60" : "border-chocolate/65 bg-clay hover:border-espresso"
               }`}
             >
               <span className="link font-medium">Choose a photo of the label</span>

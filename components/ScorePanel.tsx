@@ -86,7 +86,7 @@ export default function ScorePanel({
         </Ring>
       </div>
 
-      <div className="rounded-card bg-beige p-2.5">
+      <div className="rounded-card bg-sand p-2.5">
         <div className="min-h-[116px] px-3.5 pb-3 pt-3">
           {tab === "routine" && conflicts.length > 0 && (
             <p className="mb-1.5 inline-block rounded-full border border-terracotta bg-terracotta-tint px-3 py-0.5 text-[13px] font-medium text-terracotta">Routine conflict</p>

@@ -16,12 +16,12 @@ export const metadata: Metadata = {
   appleWebApp: { title: "DermaAI", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#FAF6EF" };
+export const viewport: Viewport = { themeColor: "#E9DFD1" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
-      <body className="min-h-dvh bg-cream font-sans text-base leading-normal text-espresso antialiased">{children}</body>
+      <body className="min-h-dvh bg-beige font-sans text-base leading-normal text-espresso antialiased">{children}</body>
     </html>
   );
 }

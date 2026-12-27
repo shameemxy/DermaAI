@@ -5,7 +5,7 @@ import Link from "next/link";
 export function Wordmark({ href = "/", light = false }: { href?: string; light?: boolean }) {
   return (
     <Link href={href} className="flex min-h-11 items-center gap-2.5 rounded-lg">
-      <span className={`grid size-9 place-items-center rounded-[13px] ${light ? "bg-cream" : "bg-beige"}`}>
+      <span className={`grid size-9 place-items-center rounded-[13px] ${light ? "bg-sand" : "bg-cream"}`}>
         <Image src="/logo.png" alt="" width={24} height={24} className="h-6 w-auto" priority />
       </span>
       <span className="display text-[22px] leading-none">DermaAI</span>
@@ -46,7 +46,7 @@ export function Greeting({ line, name, text }: { line: string; name: ReactNode; 
 
 export function LoadError({ what, message, onRetry }: { what: string; message: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="rounded-card bg-beige p-6">
+    <div role="alert" className="rounded-card bg-clay p-6">
       <h2 className="display text-[24px]">Your {what} didn&apos;t load</h2>
       <p className="mt-2 text-[15px] text-chocolate">{message}</p>
       <button type="button" onClick={onRetry} className="btn-dark mt-5">

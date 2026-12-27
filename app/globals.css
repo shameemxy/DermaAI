@@ -32,12 +32,17 @@
 
   /* Three tall panels side by side on a desktop, two columns on a tablet, one column on a phone. */
   .frame {
-    @apply grid min-h-dvh bg-beige max-md:bg-cream md:grid-cols-2 md:grid-rows-[auto_1fr] md:items-start md:gap-5 md:p-5 md:pb-28;
+    @apply grid min-h-dvh bg-beige md:grid-cols-2 md:grid-rows-[auto_1fr] md:items-start md:gap-5 md:p-5 md:pb-28;
     @apply xl:h-dvh xl:min-h-[740px] xl:grid-cols-3 xl:grid-rows-[minmax(0,1fr)] xl:items-stretch xl:gap-6 xl:p-6;
   }
 
   .panel {
-    @apply relative flex min-w-0 flex-col bg-cream md:overflow-hidden md:rounded-panel;
+    @apply relative flex min-w-0 flex-col bg-sand md:overflow-hidden md:rounded-panel;
+  }
+
+  /* The first panel warms towards its top edge. */
+  .panel-warm {
+    @apply bg-gradient-to-b from-[#e2d0b9] to-sand to-[46%];
   }
 
   .slot-photo {
@@ -91,11 +96,11 @@
   }
 
   .btn-light {
-    @apply btn bg-cream text-espresso hover:bg-beige;
+    @apply btn bg-sand text-espresso hover:bg-cream;
   }
 
   .btn-soft {
-    @apply btn bg-beige text-espresso hover:bg-taupe;
+    @apply btn bg-clay text-espresso hover:bg-taupe;
   }
 
   /* The full-width button at the foot of a sheet. */
@@ -116,8 +121,8 @@
   }
 
   .field {
-    @apply w-full rounded-control border border-chocolate/65 bg-cream px-4 py-3 text-base text-espresso transition duration-200 placeholder:text-chocolate/80;
-    @apply hover:border-chocolate focus:border-espresso focus:outline-none focus:ring-1 focus:ring-espresso;
+    @apply w-full rounded-control border border-chocolate/65 bg-clay px-4 py-3 text-base text-espresso transition duration-200 placeholder:text-chocolate;
+    @apply hover:border-chocolate focus:border-espresso focus:bg-cream focus:outline-none focus:ring-1 focus:ring-espresso;
   }
 
   .alert {
@@ -126,7 +131,7 @@
 
   /* Loading shapes appear once and hold still. */
   .skeleton {
-    @apply rounded-control bg-beige;
+    @apply rounded-control bg-clay;
     animation: appear 240ms ease-out;
   }
 

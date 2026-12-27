@@ -28,7 +28,7 @@ export function IconTiles<T extends string>({
             disabled={disabled}
             onClick={() => onChange(id)}
             className={`flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-tile text-[13px] transition duration-200 ease-out active:scale-[0.97] disabled:opacity-50 ${
-              on ? "bg-cream font-medium text-espresso shadow-lift" : "text-chocolate hover:bg-cream/60 hover:text-espresso"
+              on ? "bg-clay font-medium text-espresso shadow-lift ring-1 ring-taupe" : "text-chocolate hover:bg-clay/60 hover:text-espresso"
             }`}
           >
             <IconShape size={24} weight="duotone" aria-hidden />
@@ -48,7 +48,7 @@ export function LinkTiles({ label, items }: { label: string; items: readonly { h
         <Link
           key={href}
           href={href}
-          className="flex min-h-[80px] flex-col items-center justify-center gap-1.5 rounded-tile bg-beige/50 text-[13px] text-chocolate transition duration-200 ease-out hover:bg-beige hover:text-espresso active:scale-[0.97]"
+          className="flex min-h-[80px] flex-col items-center justify-center gap-1.5 rounded-tile bg-clay text-[13px] text-chocolate transition duration-200 ease-out hover:bg-taupe hover:text-espresso active:scale-[0.97]"
         >
           <IconShape size={26} weight="duotone" aria-hidden />
           {text}
@@ -81,8 +81,8 @@ export function NumberTiles<T extends string>({
             aria-pressed={on}
             aria-label={hint}
             onClick={() => onChange(id)}
-            className={`on-dark flex h-[66px] min-w-0 flex-1 flex-col items-center justify-center rounded-tile border-4 border-cream transition duration-200 ease-out active:scale-[0.97] ${
-              on ? "-translate-y-0.5 bg-gradient-to-b from-[#443327] to-[#291d15] text-cream" : "bg-cream text-espresso hover:bg-beige"
+            className={`on-dark flex h-[66px] min-w-0 flex-1 flex-col items-center justify-center rounded-tile border-4 border-sand transition duration-200 ease-out active:scale-[0.97] ${
+              on ? "-translate-y-0.5 bg-gradient-to-b from-[#443327] to-[#291d15] text-cream" : "bg-sand text-espresso hover:bg-clay"
             }`}
           >
             <span className={`max-w-full truncate px-0.5 text-[13px] leading-tight ${on ? "" : "text-chocolate"}`}>{text}</span>

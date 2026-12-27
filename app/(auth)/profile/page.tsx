@@ -35,7 +35,7 @@ export default function ProfilePage() {
             </div>
           </>
         }
-        photo={<div className="min-h-40 flex-1 bg-beige max-md:hidden" />}
+        photo={<div className="min-h-40 flex-1 bg-clay max-md:hidden" />}
         sheet={<div className="min-h-40 flex-1 bg-espresso max-md:hidden" />}
       />
     );
@@ -100,7 +100,7 @@ export default function ProfilePage() {
             {rows.map(({ step, icon: IconShape, name, value, detail }, index) => (
               <li key={step} className="relative flex gap-4 pb-6">
                 {index < rows.length - 1 && <span className="absolute bottom-1 left-[17.5px] top-10 w-px bg-taupe" aria-hidden />}
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-beige">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-clay">
                   <IconShape size={19} weight="duotone" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -121,11 +121,11 @@ export default function ProfilePage() {
       }
       photo={
         <PhotoPanel image={bottle} title={allergies.length ? "What we look out for" : "Nothing on your avoid list"} text={allergies.length ? "One of these on a label makes it not a match." : undefined}>
-          <div className="rounded-card bg-beige p-5">
+          <div className="rounded-card bg-sand p-5">
             {allergies.length > 0 && (
               <ul className="flex flex-wrap gap-2">
                 {allergies.map((item) => (
-                  <li key={item} className="rounded-full bg-cream px-4 py-2 text-[15px]">
+                  <li key={item} className="rounded-full bg-clay px-4 py-2 text-[15px]">
                     {sentenceCase(item)}
                   </li>
                 ))}

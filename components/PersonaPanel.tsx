@@ -27,11 +27,11 @@ export default function PersonaPanel({ profile, title = "Your skin persona", edi
   const [open, setOpen] = useState(0);
   const items = facts(profile);
   return (
-    <section aria-label={title} className="on-dark rounded-card bg-gradient-to-b from-[#433328] to-espresso px-6 pb-5 pt-5 text-cream">
+    <section aria-label={title} className="on-dark rounded-card bg-gradient-to-b from-chocolate to-[#4a3324] px-6 pb-5 pt-5 text-cream">
       <div className="flex min-h-10 items-center justify-between gap-3">
         <h2 className="display text-[20px]">{title}</h2>
         {editable && (
-          <Link href={`/wizard?step=${items[open].step}`} aria-label={`Change ${items[open].name.toLowerCase()}`} className="btn-round !size-10 bg-beige text-espresso hover:bg-cream">
+          <Link href={`/wizard?step=${items[open].step}`} aria-label={`Change ${items[open].name.toLowerCase()}`} className="btn-round !size-10 bg-clay text-espresso hover:bg-cream">
             <PencilSimpleIcon size={18} weight="bold" aria-hidden />
           </Link>
         )}
@@ -45,14 +45,14 @@ export default function PersonaPanel({ profile, title = "Your skin persona", edi
             aria-pressed={index === open}
             onClick={() => setOpen(index)}
             className={`grid place-items-center rounded-full transition-all duration-200 ease-out active:scale-95 ${
-              index === open ? "size-[52px] bg-cream text-espresso" : "size-[44px] bg-chocolate/70 text-beige hover:bg-chocolate"
+              index === open ? "size-[52px] bg-cream text-espresso" : "size-[44px] bg-espresso/45 text-beige hover:bg-espresso/70"
             }`}
           >
             <IconShape size={index === open ? 25 : 21} weight="duotone" aria-hidden />
           </button>
         ))}
       </div>
-      <p key={open} className="swap mt-2.5 min-h-5 text-center text-sm leading-5 text-taupe" aria-live="polite">
+      <p key={open} className="swap mt-2.5 min-h-5 text-center text-sm leading-5 text-beige" aria-live="polite">
         {items[open].text}
       </p>
     </section>

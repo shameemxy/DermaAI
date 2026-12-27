@@ -22,13 +22,13 @@ export default function Sheet({ open, onClose, title, children }: { open: boolea
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
-      className="sheet m-0 ml-auto h-dvh max-h-none w-full max-w-md bg-cream text-espresso sm:rounded-l-panel"
+      className="sheet m-0 ml-auto h-dvh max-h-none w-full max-w-md bg-sand text-espresso sm:rounded-l-panel"
     >
       {open && (
         <div className="flex h-full flex-col">
           <div className="flex shrink-0 items-center justify-between py-5 pl-6 pr-4">
             <h2 className="display text-[28px]">{title}</h2>
-            <button type="button" onClick={onClose} aria-label={`Close ${title.toLowerCase()}`} className="btn-round bg-beige hover:bg-taupe">
+            <button type="button" onClick={onClose} aria-label={`Close ${title.toLowerCase()}`} className="btn-round bg-clay hover:bg-taupe">
               <XIcon size={20} aria-hidden />
             </button>
           </div>

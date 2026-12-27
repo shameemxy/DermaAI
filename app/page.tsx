@@ -71,9 +71,9 @@ export default function LandingPage() {
 
         <div className="space-y-5 md:px-5 xl:space-y-6 xl:px-6">
           <section className="grid gap-5 xl:grid-cols-3 xl:gap-6">
-            <div className="panel justify-between gap-8 p-7 md:p-9">
+            <div className="panel on-dark justify-between gap-8 bg-chocolate bg-gradient-to-b from-chocolate to-[#4a3324] p-7 text-cream md:p-9">
               <h2 className="display text-[38px] md:text-[44px]">A star rating can&apos;t tell you which one you are</h2>
-              <p className="text-[17px] leading-relaxed text-chocolate">{toner.product_name} suits one of these people and not the other. The bottle is the same. The skin is not.</p>
+              <p className="text-[17px] leading-relaxed text-beige">{toner.product_name} suits one of these people and not the other. The bottle is the same. The skin is not.</p>
             </div>
             {DEMO_PROFILES.map((profile) => {
               const { fit, reasoning } = toner.results[profile.id];
@@ -82,7 +82,7 @@ export default function LandingPage() {
                   <p className="text-[19px]">For</p>
                   <h3 className="display text-[36px] !font-bold">{profile.name}</h3>
                   <p className="mt-2 text-chocolate">{profile.summary}</p>
-                  <p className="mt-6 flex w-fit items-center gap-3 rounded-full bg-beige py-2 pl-2.5 pr-5 font-semibold">
+                  <p className="mt-6 flex w-fit items-center gap-3 rounded-full bg-clay py-2 pl-2.5 pr-5 font-semibold">
                     <Marker mark={markOf[fit]} className="size-7" />
                     {FIT_LABELS[fit]}
                   </p>
@@ -96,12 +96,12 @@ export default function LandingPage() {
             <div className="panel min-h-[420px] max-md:order-last">
               <Image src={bottle} alt="An amber dropper bottle with its ingredient list facing the front" fill sizes="(min-width: 1280px) 33vw, 100vw" placeholder="blur" className="object-cover" />
             </div>
-            <div className="panel on-dark justify-center bg-espresso bg-gradient-to-b from-[#433328] to-espresso p-7 text-cream md:p-12 xl:col-span-2">
+            <div className="panel on-dark justify-center bg-espresso bg-gradient-to-b from-[#5e4230] to-espresso p-7 text-cream md:p-12 xl:col-span-2">
               <h2 className="display max-w-xl text-[38px] md:text-[52px]">It remembers what else you use</h2>
               <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-taupe">
                 Two good products can be a bad pair. Mark what is already in your routine, and new results are compared with it.
               </p>
-              <div className="mt-8 max-w-xl rounded-card bg-cream p-6 text-espresso">
+              <div className="mt-8 max-w-xl rounded-card bg-sand p-6 text-espresso">
                 <p className="inline-block rounded-full border border-terracotta bg-terracotta-tint px-3 py-0.5 text-[13px] font-medium text-terracotta">Routine conflict</p>
                 <p className="mt-3 text-[17px] font-semibold leading-snug">{conflict.pair}</p>
                 <p className="mt-1.5 text-chocolate">{conflict.advice}</p>
@@ -134,9 +134,9 @@ export default function LandingPage() {
           </section>
         </div>
       </main>
-      <div className="mt-5 bg-cream xl:mt-6">
+      <div className="on-dark mt-5 bg-espresso xl:mt-6">
         <div className="mx-auto max-w-[1392px]">
-          <SiteFooter />
+          <SiteFooter dark />
         </div>
       </div>
     </div>

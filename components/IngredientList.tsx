@@ -68,7 +68,7 @@ export default function IngredientList({ readings, name, openFirst = false }: { 
             </h3>
             <div id={`ingredient-${index}`} className="fold" data-open={isOpen}>
               <div>
-                <div className="mb-4 mt-1 rounded-tile bg-beige/70 p-4">
+                <div className="mb-4 mt-1 rounded-tile bg-clay/70 p-4">
                   <dl className="grid grid-cols-2 gap-4">
                     <Grading label="Pore-clogging" grade={facts.pore} />
                     <Grading label="Irritation" grade={facts.irritation} />

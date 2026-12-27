@@ -56,7 +56,7 @@ export default function ResultPage({ params }: { params: Promise<{ id: string }>
           </div>
         </>
       }
-      photo={<div className="min-h-40 flex-1 bg-beige max-md:hidden" />}
+      photo={<div className="min-h-40 flex-1 bg-clay max-md:hidden" />}
       sheet={<div className="min-h-40 flex-1 bg-espresso max-md:hidden" />}
     />
   );
@@ -107,7 +107,7 @@ function Result({ scan, profile }: { scan: ScanRecord; profile: SkinProfile }) {
           )}
           <div className="space-y-4 px-4 pb-5 pt-1">
             <WaveCard className="h-[206px]" title={`For ${profile.name}`}>
-              <p className="flex items-center gap-3 rounded-full bg-cream py-2.5 pl-3 pr-5 font-semibold">
+              <p className="flex items-center gap-3 rounded-full bg-sand py-2.5 pl-3 pr-5 font-semibold">
                 <Marker mark={markOf[fit]} className="size-7" />
                 {FIT_LABELS[fit]}
               </p>

@@ -42,11 +42,11 @@ const START: SkinProfile = {
 };
 
 const OPTION =
-  "group flex cursor-pointer items-center gap-4 rounded-tile border border-taupe bg-cream px-5 py-4 md:min-h-[96px] md:px-6 transition duration-200 ease-out hover:border-chocolate active:scale-[0.98] has-[:checked]:border-espresso has-[:checked]:bg-beige has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-espresso";
+  "group flex cursor-pointer items-center gap-4 rounded-tile border border-taupe bg-sand px-5 py-4 md:min-h-[96px] md:px-6 transition duration-200 ease-out hover:border-chocolate active:scale-[0.98] has-[:checked]:border-chocolate has-[:checked]:bg-chocolate has-[:checked]:text-cream has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-espresso";
 
 function Tick() {
   return (
-    <span className="grid size-6 shrink-0 place-items-center rounded-full border-[1.5px] border-chocolate/65 text-cream transition duration-200 group-has-[:checked]:border-espresso group-has-[:checked]:bg-espresso" aria-hidden>
+    <span className="grid size-6 shrink-0 place-items-center rounded-full border-[1.5px] border-chocolate/65 text-espresso transition duration-200 group-has-[:checked]:border-cream group-has-[:checked]:bg-cream" aria-hidden>
       <CheckIcon size={13} weight="bold" className="scale-50 opacity-0 transition duration-200 group-has-[:checked]:scale-100 group-has-[:checked]:opacity-100" />
     </span>
   );
@@ -71,7 +71,7 @@ function Choices<T extends string>({
           <Tick />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{option.title}</span>
-            {option.desc && <span className="mt-0.5 block text-sm leading-snug text-chocolate">{option.desc}</span>}
+            {option.desc && <span className="mt-0.5 block text-sm leading-snug text-chocolate transition duration-200 group-has-[:checked]:text-beige">{option.desc}</span>}
           </span>
           {option.color && <span className="size-10 shrink-0 rounded-[14px] border" style={{ backgroundColor: option.color, borderColor: option.border }} aria-hidden />}
         </label>

@@ -5,8 +5,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        cream: "#FAF6EF", // panels
-        beige: "#E9DFD1", // backdrop, soft pills
+        cream: "#FAF6EF", // highlights, focused inputs, text on dark
+        sand: "#F2E9DC", // primary cards and panels
+        beige: "#E9DFD1", // page canvas
+        clay: "#E5D7C5", // secondary panels, quotes, inputs at rest
         taupe: "#D6C4AE", // hairlines, tracks
         mocha: "#B99B7D", // muted accents, text on espresso
         chocolate: "#6F4E37", // secondary text, hover fills

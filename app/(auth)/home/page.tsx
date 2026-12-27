@@ -123,7 +123,7 @@ function Week() {
         />
       }
     >
-      <section aria-label="Daily checks" className="-mx-1 rounded-card border border-taupe/70 p-5">
+      <section aria-label="Daily checks" className="-mx-1 rounded-card border border-taupe bg-clay/60 p-5">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="display text-[22px]">Today&apos;s checks</h3>
@@ -131,7 +131,7 @@ function Week() {
               {usedToday} of {DAILY_SCAN_LIMIT} used
             </p>
           </div>
-          <button type="button" onClick={startCheck} aria-label="Check a product" className="btn-round bg-beige hover:bg-taupe">
+          <button type="button" onClick={startCheck} aria-label="Check a product" className="btn-round bg-taupe hover:bg-mocha">
             <PlusIcon size={20} aria-hidden />
           </button>
         </div>

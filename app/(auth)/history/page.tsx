@@ -167,7 +167,7 @@ function History() {
           </div>
         </SheetPanel>
       }
-      photo={profile && current ? <Preview key={current.id} scan={current} profile={profile} /> : <div className="min-h-40 flex-1 bg-beige max-md:hidden" />}
+      photo={profile && current ? <Preview key={current.id} scan={current} profile={profile} /> : <div className="min-h-40 flex-1 bg-clay max-md:hidden" />}
     />
   );
 }
@@ -198,23 +198,23 @@ function Flagged({ scans, profile }: { scans: ScanRecord[]; profile: SkinProfile
   }
   const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 3);
   return (
-    <section aria-labelledby="flagged" className="rounded-card bg-gradient-to-b from-[#433328] to-espresso px-6 py-5 text-cream">
+    <section aria-labelledby="flagged" className="rounded-card bg-gradient-to-b from-chocolate to-[#4a3324] px-6 py-5 text-cream">
       <h2 id="flagged" className="display text-[20px]">
         Flagged for you most
       </h2>
       {top.length > 0 ? (
         <ul className="mt-2">
           {top.map(([name, count]) => (
-            <li key={name} className="flex justify-between gap-4 border-b border-chocolate py-2 text-[15px] last:border-0">
+            <li key={name} className="flex justify-between gap-4 border-b border-mocha/40 py-2 text-[15px] last:border-0">
               <span className="min-w-0 truncate">{name}</span>
-              <span className="shrink-0 text-taupe">
+              <span className="shrink-0 text-beige">
                 {count} {count === 1 ? "product" : "products"}
               </span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-[15px] text-taupe">Nothing has been flagged so far.</p>
+        <p className="mt-2 text-[15px] text-beige">Nothing has been flagged so far.</p>
       )}
     </section>
   );
@@ -261,7 +261,7 @@ function DeleteHistory({ count, onDelete }: { count: number; onDelete: () => Pro
     );
   }
   return (
-    <div className="swap rounded-card bg-beige p-5">
+    <div className="swap rounded-card bg-clay p-5">
       <p className="font-semibold">Delete {count === 1 ? "your scan" : `all ${count} scans`}?</p>
       <p className="text-[15px] text-chocolate">This cannot be undone.</p>
       {error && (

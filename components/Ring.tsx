@@ -24,7 +24,7 @@ export default function Ring({
   return (
     <div className={`relative aspect-square ${className}`}>
       <svg viewBox="0 0 208 208" className="size-full -rotate-90" aria-hidden focusable="false">
-        <circle cx="104" cy="104" r={RADIUS} fill="#FAF6EF" stroke="#E9DFD1" strokeWidth="14" />
+        <circle cx="104" cy="104" r={RADIUS} fill="#F2E9DC" stroke="#D6C4AE" strokeWidth="14" />
         {value > 0 && (
           <circle
             cx="104"

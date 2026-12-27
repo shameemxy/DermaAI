@@ -1,6 +1,6 @@
 # DermaAI setup guide
 
-Next.js App Router, Tailwind CSS, Neon Postgres, Neon Managed Better Auth, and Gemini with an OpenRouter fallback.
+Next.js App Router, Tailwind CSS, Neon Postgres, Neon Managed Better Auth, and Gemini.
 
 ## 1. Run it locally
 
@@ -52,7 +52,7 @@ neon neon-auth config email-password update --require-email-verification --send-
 
 - `proxy.ts` sends signed-out visitors from `/home`, `/history`, `/profile` and `/wizard` to `/login`.
 - Every scan, profile and history route checks the session with Neon Auth and returns 401 without one.
-- `/api/analyze` accepts JPEG, PNG or WebP in a request of up to 4 MB, checks the file's real signature, then takes one scan from the daily allowance (5 per UTC day) before calling a provider.
+- `/api/analyze` accepts JPEG, PNG or WebP in a request of up to 4 MB, checks the file's real signature, then takes one scan from the daily allowance (5 per UTC day) before calling Gemini. If Gemini fails or is rate limited, the scan is given back. Failed scans still count toward a cap of 15 attempts per UTC day.
 - Neon Auth's own HTTP endpoints are not exposed. Sign-up only goes through `/api/account/sign-up`, which checks Turnstile. Keep it that way: mounting `auth.handler()` would open a way around the check.
 
 ## 5. Checks before pushing

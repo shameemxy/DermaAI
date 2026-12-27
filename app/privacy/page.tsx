@@ -43,7 +43,7 @@ export default function PrivacyPage() {
               2. Who Processes Your Scans
             </h2>
             <p>
-              To analyze a scan, our server sends the ingredients or label photo, the product name and your skin profile (without your name or email) to Google Gemini or, if Gemini is unavailable, to a model provider reached through OpenRouter. We use the free tiers of these services, so the providers may keep what they receive and use it to improve their products. Please photograph only the product label, and leave out anything personal. The sign-up page may also use Cloudflare Turnstile to block bots.
+              To analyze a scan, our server sends the ingredients or label photo, the product name and your skin profile (without your name or email) to Google Gemini. We use its free tier, so Google may keep what it receives and use it to improve its products. Please photograph only the product label, and leave out anything personal. The sign-up page may also use Cloudflare Turnstile to block bots.
             </p>
           </section>
 

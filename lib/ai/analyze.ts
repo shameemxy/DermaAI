@@ -6,12 +6,7 @@ import type { ImageMimeType, ScanIngredient } from "@/lib/scan";
 import type { SkinProfile } from "@/lib/skinProfile";
 
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
-const OPENROUTER_MODEL = "openrouter/free";
-const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const GEMINI_TIMEOUT_MS = 20_000;
-const OPENROUTER_TIMEOUT_MS = 30_000;
-
-export const AI_UNAVAILABLE = "AI_UNAVAILABLE";
 
 export interface AnalysisInput {
   profile: SkinProfile;
@@ -52,7 +47,6 @@ const CATEGORIES = [
 const STATUSES = ["Compatible", "Not Compatible"] as const;
 const MAX_INGREDIENTS = 100;
 
-// Standard JSON Schema, accepted by both providers.
 const OUTPUT_JSON_SCHEMA = {
   type: "object",
   properties: {
@@ -130,14 +124,6 @@ function userPrompt({ productName, ingredientsText, image }: AnalysisInput) {
     .join("\n");
 }
 
-// Some free models wrap their JSON in a code fence or a sentence.
-function parseOutput(text: string | null | undefined): Analysis {
-  const start = text?.indexOf("{") ?? -1;
-  const end = text?.lastIndexOf("}") ?? -1;
-  if (!text || start < 0 || end < start) throw new Error("The model returned no JSON.");
-  return outputSchema.parse(JSON.parse(text.slice(start, end + 1)));
-}
-
 async function askGemini(apiKey: string, input: AnalysisInput): Promise<Analysis> {
   const response = await new GoogleGenAI({ apiKey }).models.generateContent({
     model: GEMINI_MODEL,
@@ -152,42 +138,11 @@ async function askGemini(apiKey: string, input: AnalysisInput): Promise<Analysis
       abortSignal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
     },
   });
-  return parseOutput(response.text);
+  return outputSchema.parse(JSON.parse(response.text ?? ""));
 }
 
-async function askOpenRouter(apiKey: string, input: AnalysisInput): Promise<Analysis> {
-  const response = await fetch(OPENROUTER_URL, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: OPENROUTER_MODEL,
-      messages: [
-        { role: "system", content: systemPrompt(input.profile) },
-        {
-          role: "user",
-          content: [
-            { type: "text", text: userPrompt(input) },
-            ...(input.image
-              ? [{ type: "image_url", image_url: { url: `data:${input.image.mimeType};base64,${input.image.base64}` } }]
-              : []),
-          ],
-        },
-      ],
-      response_format: {
-        type: "json_schema",
-        json_schema: { name: "ingredient_analysis", strict: true, schema: OUTPUT_JSON_SCHEMA },
-      },
-    }),
-    signal: AbortSignal.timeout(OPENROUTER_TIMEOUT_MS),
-  });
-  if (!response.ok) throw new Error(`OpenRouter answered ${response.status}.`);
-  const data = await response.json();
-  return parseOutput(data?.choices?.[0]?.message?.content);
-}
-
-// A plain 400 means Gemini could not use this input, and another provider would
-// waste quota on it. Everything else (429, 5xx, timeouts, a bad or expired key,
-// a retired model, unusable output) is worth a second try.
+// A plain 400 means Gemini could not use this input. A bad or expired key is
+// also a 400, but that is our problem and not the user's.
 function isBadInput(error: unknown) {
   return error instanceof ApiError && error.status === 400 && !/api key/i.test(error.message);
 }
@@ -196,35 +151,32 @@ function isBadInput(error: unknown) {
 function describe(error: unknown) {
   if (error instanceof ApiError) return `HTTP ${error.status}`;
   if (error instanceof z.ZodError) return "output did not match the schema";
+  if (error instanceof SyntaxError) return "output was not valid JSON";
   return error instanceof Error ? `${error.name}: ${error.message}`.slice(0, 200) : "unknown error";
 }
 
 export async function analyzeIngredients(input: AnalysisInput): Promise<Analysis> {
-  const geminiKey = process.env.GEMINI_API_KEY;
-  if (geminiKey) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (apiKey) {
     try {
-      return await askGemini(geminiKey, input);
+      return await askGemini(apiKey, input);
     } catch (error) {
+      console.warn("Gemini failed:", describe(error));
       if (isBadInput(error)) {
-        throw new HttpError(422, "We couldn't read that. Try a clearer photo, or type the ingredients instead.", "UNREADABLE");
+        throw new HttpError(
+          422,
+          "We couldn't read that. Try a clearer photo, or type the ingredients instead. This scan was not counted.",
+          "UNREADABLE"
+        );
       }
-      console.warn("Gemini failed, trying OpenRouter:", describe(error));
     }
+  } else {
+    console.error("GEMINI_API_KEY is not set.");
   }
 
-  const openRouterKey = process.env.OPENROUTER_API_KEY;
-  if (openRouterKey) {
-    try {
-      return await askOpenRouter(openRouterKey, input);
-    } catch (error) {
-      console.warn("OpenRouter failed:", describe(error));
-    }
-  }
-
-  if (!geminiKey && !openRouterKey) console.error("Neither GEMINI_API_KEY nor OPENROUTER_API_KEY is set.");
   throw new HttpError(
     503,
     "Our analysis service is busy right now. Please try again in a few minutes. This scan was not counted.",
-    AI_UNAVAILABLE
+    "AI_UNAVAILABLE"
   );
 }

@@ -39,7 +39,7 @@ export default function AboutPage() {
               </h2>
             </div>
             <p className="text-primaryText/80 leading-relaxed font-light text-sm">
-              Our server sends each scan to Google Gemini to read the ingredients and compare them with your skin profile. If Gemini is unavailable, OpenRouter is used as a backup. API keys stay on the server and never reach your browser.
+              Our server sends each scan to Google Gemini to read the ingredients and compare them with your skin profile. API keys stay on the server and never reach your browser.
             </p>
           </div>
 

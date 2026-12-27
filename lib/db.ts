@@ -74,8 +74,8 @@ export async function deleteAccount(userId: string) {
   await db()`DELETE FROM neon_auth."user" WHERE id = ${userId}`;
 }
 
-// Scans given back after an outage still count as attempts. This cap stops a
-// script from hammering the AI providers while they are failing.
+// Scans given back after a failure still count as attempts. This cap stops a
+// script from hammering Gemini while it is failing.
 const DAILY_ATTEMPT_LIMIT = DAILY_SCAN_LIMIT * 3;
 
 export interface ReservedScan {
@@ -98,7 +98,7 @@ export async function reserveScan(userId: string): Promise<ReservedScan | null> 
   return { usageDate: rows[0].usage_date, remaining: DAILY_SCAN_LIMIT - rows[0].scan_count };
 }
 
-// Gives a reserved scan back when no provider could answer.
+// Gives a reserved scan back when Gemini could not answer.
 export async function releaseScan(userId: string, usageDate: string) {
   await db()`
     UPDATE public.scan_usage SET scan_count = scan_count - 1

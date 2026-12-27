@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS public.scans (
 CREATE INDEX IF NOT EXISTS idx_scans_user_id_scanned_at ON public.scans (user_id, scanned_at DESC);
 
 -- One row per user per UTC day. scan_count is the visible daily allowance;
--- attempt_count also includes scans given back after a provider outage.
+-- attempt_count also includes scans given back after a failed analysis.
 CREATE TABLE IF NOT EXISTS public.scan_usage (
   user_id       UUID NOT NULL REFERENCES neon_auth."user"(id) ON DELETE CASCADE,
   usage_date    DATE NOT NULL,

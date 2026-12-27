@@ -42,3 +42,4 @@ next-env.d.ts
 
 # Local run guide with demo logins
 HowToRun.md
+seed-credentials.local.json

@@ -11,7 +11,7 @@ Follow these step-by-step instructions to connect your live Supabase database, G
 Duplicate the template file `.env.local.example` to create your local environment file:
 
 ```bash
-cp .env.local.example .env.local
+cp .env.example .env.local
 ```
 
 Open `.env.local` and populate your API credentials:
